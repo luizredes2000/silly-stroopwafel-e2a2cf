@@ -1,0 +1,3742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance nos Trilhos · NSTECH · Dashboard Operacional 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   NSTECH DESIGN SYSTEM — Dashboard Operacional 2026
+   Identidade Visual: Performance nos Trilhos
+   Fundo #1E1E1E · Laranja #FF4500 · Preto #0A0A0A
+═══════════════════════════════════════════════ */
+:root {
+  --orange:   #FF4500;
+  --orange2:  #FF6B35;
+  --orange3:  rgba(255,69,0,0.15);
+  --orange4:  rgba(255,69,0,0.06);
+  --black:    #0A0A0A;
+  --bg:       #1E1E1E;
+  --bg2:      #161616;
+  --bg3:      #252525;
+  --bg4:      #2A2A2A;
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.10);
+  --white:    #FFFFFF;
+  --gray:     #A6A6A6;
+  --gray2:    #D9D9D9;
+  --gray3:    #555;
+  --green:    #00C853;
+  --yellow:   #FFC107;
+  --red:      #FF5252;
+  --blue:     #29B6F6;
+  /* Month palette (exact PPTX colors) */
+  --jan:  #4472C4;
+  --fev:  #ED7D31;
+  --mar:  #A5A5A5;
+  --abr:  #FFC000;
+  --mai:  #5B9BD5;
+  /* Terminal palette */
+  --tgrao: #ED7D31;
+  --tec:   #4472C4;
+  --cop:   #A5A5A5;
+  --cli:   #FF4500;
+  --r: 6px;
+  --r-sm: 4px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:14px}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'Inter','Segoe UI',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── TOPBAR ─────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:500;
+  height:56px;
+  background:var(--black);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 0 0 0;
+}
+.tb-brand{
+  display:flex;align-items:center;height:100%;
+  padding-left:20px;
+  gap:0;
+}
+.tb-orange-bar{width:4px;height:100%;background:var(--orange);margin-right:16px;flex-shrink:0}
+.tb-logo{
+  font-family:'Montserrat',sans-serif;
+  font-weight:900;font-size:13px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--white);
+  border-right:1px solid var(--border2);
+  padding-right:16px;margin-right:16px;
+}
+.tb-logo span{color:var(--orange)}
+.tb-title{
+  font-family:'Montserrat',sans-serif;
+  font-weight:700;font-size:13px;
+  letter-spacing:.5px;color:var(--gray2);
+}
+.tb-title strong{color:var(--orange);font-weight:800}
+.tb-right{display:flex;align-items:center;height:100%;gap:0}
+.tb-import{
+  height:100%;padding:0 22px;
+  background:var(--orange);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  font-family:'Montserrat',sans-serif;
+  font-weight:700;font-size:11px;
+  color:var(--white);letter-spacing:.8px;text-transform:uppercase;
+  transition:background .2s;
+}
+.tb-import:hover{background:var(--orange2)}
+.tb-import svg{width:13px;height:13px}
+.tb-nstech{
+  height:100%;padding:0 14px;
+  background:var(--bg2);
+  border-left:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  writing-mode:vertical-rl;text-orientation:mixed;
+  font-family:'Montserrat',sans-serif;
+  font-weight:900;font-size:11px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--white);
+}
+#fileInput{display:none}
+
+/* ── GLOBAL FILTERS ───────────────────────────── */
+.filters-bar{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:10px 20px;
+  display:flex;align-items:center;gap:12px;
+  flex-wrap:wrap;
+}
+.filter-group{display:flex;align-items:center;gap:6px}
+.filter-label{font-size:10px;color:var(--gray);font-weight:600;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+.filter-sel{
+  background:var(--bg4);border:1px solid var(--border2);
+  color:var(--white);padding:5px 10px;
+  font-family:'Inter',sans-serif;font-size:11px;
+  border-radius:var(--r-sm);cursor:pointer;outline:none;
+  min-width:110px;
+}
+.filter-sel:focus{border-color:var(--orange)}
+.filter-divider{width:1px;height:20px;background:var(--border);margin:0 4px}
+.btn-clear{
+  background:transparent;border:1px solid var(--border2);
+  color:var(--gray);padding:5px 12px;border-radius:var(--r-sm);
+  font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;
+}
+.btn-clear:hover{border-color:var(--orange);color:var(--orange)}
+.btn-export{
+  background:var(--orange3);border:1px solid var(--orange);
+  color:var(--orange);padding:5px 14px;border-radius:var(--r-sm);
+  font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:5px;
+}
+.btn-export:hover{background:var(--orange);color:var(--white)}
+.filter-spacer{flex:1}
+
+/* ── LAYOUT ───────────────────────────────────── */
+.shell{display:flex;min-height:calc(100vh - 56px - 48px)}
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:var(--black);
+  border-right:1px solid var(--border);
+  position:sticky;top:104px;
+  height:calc(100vh - 104px);
+  overflow-y:auto;overflow-x:hidden;
+  padding:8px 0;
+  transition:width .3s ease, padding .3s ease;
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2)}
+/* Collapsed state */
+.shell.sidebar-collapsed .sidebar{
+  width:0;padding:0;border:none;overflow:hidden;
+}
+.shell.sidebar-collapsed .main{flex:1}
+.nav-section{
+  padding:14px 16px 4px;
+  font-size:9px;font-weight:700;
+  color:var(--gray3);letter-spacing:1.5px;text-transform:uppercase;
+  font-family:'Montserrat',sans-serif;
+}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 16px 8px 18px;
+  font-size:12px;font-weight:500;color:var(--gray);
+  cursor:pointer;border:none;background:transparent;
+  text-align:left;width:100%;
+  border-left:3px solid transparent;
+  transition:all .15s;
+  font-family:'Inter',sans-serif;
+}
+.nav-item:hover{background:var(--bg3);color:var(--gray2)}
+.nav-item.active{
+  background:var(--bg3);color:var(--orange);
+  border-left-color:var(--orange);font-weight:600;
+}
+.nav-item .nd{
+  width:5px;height:5px;border-radius:1px;
+  background:currentColor;flex-shrink:0;opacity:.6;
+}
+.nav-item .nbadge{
+  margin-left:auto;font-size:9px;
+  background:var(--orange3);color:var(--orange);
+  padding:1px 5px;border-radius:2px;font-weight:700;
+  font-family:'Montserrat',sans-serif;letter-spacing:.3px;
+}
+
+/* ── MAIN ─────────────────────────────────────── */
+.main{flex:1;min-width:0;overflow-x:hidden}
+.page{display:none;padding:20px 22px;animation:fadein .28s ease}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── VALIDATION BANNER ────────────────────────── */
+.validation-banner{
+  background:var(--bg4);
+  border:1px solid var(--border2);
+  border-left:4px solid var(--orange);
+  padding:12px 18px;margin-bottom:20px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+}
+.vb-item{display:flex;flex-direction:column;min-width:90px}
+.vb-label{font-size:9px;color:var(--gray);letter-spacing:.8px;text-transform:uppercase;font-weight:600;margin-bottom:3px}
+.vb-val{font-size:13px;font-weight:700;color:var(--white);font-family:'Montserrat',sans-serif}
+.vb-val.orange{color:var(--orange)}
+
+/* ── PAGE HEADER ──────────────────────────────── */
+.page-header{
+  display:flex;align-items:flex-start;gap:12px;
+  margin-bottom:18px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--border);
+}
+.ph-accent{width:3px;flex-shrink:0;height:32px;background:var(--orange);margin-top:2px}
+.ph-main{flex:1}
+.ph-title{
+  font-family:'Montserrat',sans-serif;
+  font-weight:800;font-size:18px;letter-spacing:-.3px;
+  color:var(--white);
+}
+.ph-title .hl{color:var(--orange)}
+.ph-sub{font-size:11px;color:var(--gray);margin-top:3px;font-weight:400}
+.ph-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:2px;
+  background:var(--orange3);border:1px solid var(--orange);
+  font-size:10px;font-weight:700;color:var(--orange);
+  font-family:'Montserrat',sans-serif;letter-spacing:.5px;
+  text-transform:uppercase;margin-top:2px;
+}
+
+/* ── KPI CARDS ────────────────────────────────── */
+.kpi-grid{display:grid;gap:12px;margin-bottom:18px}
+.kpi-g4{grid-template-columns:repeat(4,1fr)}
+.kpi-g5{grid-template-columns:repeat(5,1fr)}
+.kpi-g3{grid-template-columns:repeat(3,1fr)}
+
+.kpi-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  padding:16px 18px 14px;
+  position:relative;overflow:hidden;
+  transition:border-color .2s;
+}
+.kpi-card:hover{border-color:var(--border2)}
+.kpi-card::before{
+  content:'';position:absolute;
+  top:0;left:0;width:100%;height:2px;
+}
+.kpi-card.orange::before{background:var(--orange)}
+.kpi-card.green::before{background:var(--green)}
+.kpi-card.blue::before{background:var(--blue)}
+.kpi-card.yellow::before{background:var(--yellow)}
+.kpi-card.red::before{background:var(--red)}
+.kpi-card.gray::before{background:var(--gray)}
+
+.kpi-label{
+  font-size:9px;font-weight:700;color:var(--gray);
+  letter-spacing:1px;text-transform:uppercase;
+  font-family:'Montserrat',sans-serif;margin-bottom:7px;
+}
+.kpi-val{
+  font-family:'Montserrat',sans-serif;
+  font-weight:900;font-size:28px;
+  color:var(--orange);line-height:1;
+  letter-spacing:-1px;margin-bottom:5px;
+}
+.kpi-val.sm{font-size:22px}
+.kpi-sub{font-size:10px;color:var(--gray);font-weight:400}
+.kpi-trend{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10px;font-weight:700;
+  padding:2px 7px;margin-top:6px;
+  font-family:'Montserrat',sans-serif;
+}
+.trend-up{background:rgba(0,200,83,.12);color:var(--green)}
+.trend-dn{background:rgba(255,82,82,.12);color:var(--red)}
+.trend-ok{background:var(--orange3);color:var(--orange)}
+.trend-neu{background:rgba(166,166,166,.1);color:var(--gray)}
+
+/* ── CARD ─────────────────────────────────────── */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  padding:18px 20px;
+}
+.card-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.ct-title{
+  font-size:11px;font-weight:700;color:var(--gray);
+  text-transform:uppercase;letter-spacing:.6px;
+  font-family:'Montserrat',sans-serif;
+}
+.ct-badge{
+  font-size:9px;font-weight:700;color:var(--orange);
+  padding:2px 7px;background:var(--orange3);
+  font-family:'Montserrat',sans-serif;letter-spacing:.5px;
+}
+.chart-wrap{position:relative}
+.h140{height:140px}.h180{height:180px}.h220{height:220px}
+.h260{height:260px}.h300{height:300px}.h340{height:340px}.h380{height:380px}
+
+/* ── GRID ─────────────────────────────────────── */
+.g1{margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.g13{display:grid;grid-template-columns:1fr 3fr;gap:14px;margin-bottom:14px}
+
+/* ── TABLE ────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:var(--orange)}
+thead th{
+  padding:9px 12px;text-align:left;
+  font-size:10px;font-weight:700;
+  color:var(--white);letter-spacing:.3px;
+  white-space:nowrap;
+  font-family:'Montserrat',sans-serif;
+}
+thead th.r{text-align:right}
+thead th.c{text-align:center}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:nth-child(even){background:rgba(255,255,255,0.02)}
+tbody tr:hover{background:var(--bg3)}
+td{padding:8px 12px;color:var(--gray2);white-space:nowrap;font-size:11px}
+td.bold{color:var(--white);font-weight:600}
+td.orange{color:var(--orange);font-weight:700}
+td.r{text-align:right}
+td.c{text-align:center}
+td.mono{font-family:'Montserrat',sans-serif}
+
+/* ── TAGS / STATUS ────────────────────────────── */
+.tag{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 8px;font-size:9px;font-weight:700;
+  font-family:'Montserrat',sans-serif;letter-spacing:.3px;
+}
+.tag-green{background:rgba(0,200,83,.12);color:var(--green)}
+.tag-red{background:rgba(255,82,82,.12);color:var(--red)}
+.tag-yellow{background:rgba(255,193,7,.12);color:var(--yellow)}
+.tag-orange{background:var(--orange3);color:var(--orange)}
+.tag-blue{background:rgba(41,182,246,.12);color:var(--blue)}
+.tag-gray{background:rgba(166,166,166,.1);color:var(--gray)}
+
+/* ── PROGRESS BAR ─────────────────────────────── */
+.pb{margin-bottom:11px}
+.pb-top{display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px}
+.pb-lbl{color:var(--gray)}
+.pb-val{color:var(--white);font-weight:700;font-family:'Montserrat',sans-serif}
+.pb-track{height:4px;background:rgba(255,255,255,0.05);border-radius:0;overflow:hidden}
+.pb-fill{height:100%;border-radius:0;transition:width .7s ease}
+.pb-orange{background:var(--orange)}
+.pb-blue{background:var(--blue)}
+.pb-green{background:var(--green)}
+.pb-gray{background:var(--gray)}
+.pb-yellow{background:var(--yellow)}
+
+/* ── BIG NUMBER HERO (like PPTX slide) ────────── */
+.hero-num{
+  font-family:'Montserrat',sans-serif;
+  font-weight:900;font-size:52px;
+  color:var(--orange);line-height:1;
+  letter-spacing:-2px;
+}
+.hero-unit{
+  font-size:9px;font-weight:700;color:var(--gray);
+  letter-spacing:1.2px;text-transform:uppercase;margin-top:4px;
+  font-family:'Montserrat',sans-serif;
+}
+
+/* ── INSIGHT BOX ──────────────────────────────── */
+.insight{
+  background:var(--bg4);
+  border-left:3px solid var(--orange);
+  padding:12px 14px;
+}
+.insight-title{
+  font-size:9px;font-weight:700;color:var(--orange);
+  text-transform:uppercase;letter-spacing:1px;
+  font-family:'Montserrat',sans-serif;margin-bottom:8px;
+}
+.insight ul{list-style:none;padding:0}
+.insight ul li{
+  font-size:11px;color:var(--gray2);
+  padding:3px 0;display:flex;align-items:flex-start;gap:7px;
+}
+.insight ul li::before{
+  content:'›';color:var(--orange);font-weight:900;
+  flex-shrink:0;font-size:13px;line-height:1.2;
+}
+
+/* ── SECTION DIVIDER ──────────────────────────── */
+.sdiv{height:1px;background:var(--border);margin:18px 0}
+
+/* ── HEATMAP CELL ─────────────────────────────── */
+.hm-cell{
+  padding:8px 6px;text-align:center;
+  font-size:11px;font-weight:700;
+  font-family:'Montserrat',sans-serif;
+  transition:opacity .15s;
+  cursor:default;
+}
+.hm-cell:hover{opacity:.8}
+
+/* ── WATERFALL BAR ────────────────────────────── */
+.wf-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.wf-label{font-size:11px;color:var(--gray2);width:140px;flex-shrink:0;text-align:right}
+.wf-track{flex:1;height:22px;background:var(--bg4);position:relative;overflow:hidden}
+.wf-fill{
+  position:absolute;left:0;top:0;height:100%;
+  display:flex;align-items:center;padding-left:8px;
+  font-size:10px;font-weight:700;color:var(--white);
+  font-family:'Montserrat',sans-serif;
+}
+
+/* ── TOAST ────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:22px;right:22px;z-index:9999;
+  background:var(--bg2);border-left:3px solid var(--green);
+  color:var(--white);padding:12px 20px;
+  font-size:12px;font-weight:600;display:none;
+  box-shadow:0 4px 24px rgba(0,0,0,.6);
+  font-family:'Montserrat',sans-serif;letter-spacing:.3px;
+}
+.toast.show{display:block;animation:fadein .3s ease}
+
+/* ── SIDEBAR TOGGLE ──────────────────────────── */
+.sidebar-toggle{
+  position:fixed;left:0;top:50%;transform:translateY(-50%);
+  z-index:600;width:18px;height:48px;
+  background:var(--orange);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:left .3s ease;
+  border-radius:0 4px 4px 0;
+}
+.sidebar-toggle svg{width:10px;height:10px;fill:var(--white);transition:transform .3s}
+.sidebar-toggle.collapsed svg{transform:rotate(180deg)}
+.sidebar.hidden{width:0;overflow:hidden;padding:0;border:none}
+.sidebar.hidden + .main{flex:1}
+.shell.sidebar-collapsed .sidebar{width:0;overflow:hidden;padding:0;border:none}
+.shell.sidebar-collapsed .sidebar-toggle{left:0}
+
+/* ── TOPBAR LAST UPDATE ──────────────────────── */
+.tb-brand-right{
+  display:flex;flex-direction:column;justify-content:center;
+  border-left:1px solid var(--border);
+  height:100%;
+}
+.tb-period{
+  padding:4px 16px 2px 16px;
+  font-size:11px;color:var(--gray);
+  display:flex;align-items:center;
+  font-family:'Montserrat',sans-serif;letter-spacing:.5px;
+  line-height:1;
+}
+.tb-period span{color:var(--orange);font-weight:700;margin:0 2px}
+.tb-last-update{
+  padding:2px 16px 6px 16px;
+  font-size:11px;color:var(--gray);
+  display:flex;align-items:center;gap:5px;
+  font-family:'Montserrat',sans-serif;letter-spacing:.4px;
+  line-height:1;
+  transition:color .3s;
+}
+.tb-last-update .tlu-icon{font-size:11px;flex-shrink:0}
+.tb-last-update.updated #tluText{color:var(--green);font-weight:600}
+.tb-last-update.updated .tlu-icon{animation:spin1 .5s ease}
+@keyframes spin1{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.btn-update-data{
+  height:100%;padding:0 18px;
+  background:linear-gradient(135deg,#FF4500,#FF6B35);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  font-family:'Montserrat',sans-serif;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.btn-update-data::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#cc3800,#FF4500);opacity:0;transition:opacity .2s}
+.btn-update-data:hover::before{opacity:1}
+.btn-update-data svg{width:18px;height:18px;color:#fff;flex-shrink:0;position:relative;z-index:1}
+.bud-text{display:flex;flex-direction:column;text-align:left;position:relative;z-index:1}
+.bud-main{font-size:11px;font-weight:800;color:#fff;letter-spacing:.5px;text-transform:uppercase;line-height:1}
+.bud-sub{font-size:9px;color:rgba(255,255,255,.75);margin-top:2px;letter-spacing:.3px}
+.bud-badge{background:#fff;color:var(--orange);font-size:8px;font-weight:900;padding:1px 5px;letter-spacing:.5px;animation:badgepulse 2s ease-in-out infinite;position:relative;z-index:1}
+@keyframes badgepulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── UPLOAD MODAL ─────────────────────────── */
+.upload-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center}
+.upload-overlay.open{display:flex}
+.upload-modal{background:var(--bg2);border:1px solid var(--border2);border-top:3px solid var(--orange);width:min(860px,96vw);max-height:92vh;overflow-y:auto;position:relative}
+.upload-modal::-webkit-scrollbar{width:4px}
+.upload-modal::-webkit-scrollbar-thumb{background:var(--border2)}
+.um-header{padding:20px 28px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;background:var(--black);position:sticky;top:0;z-index:5}
+.um-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--white);display:flex;align-items:center;gap:10px}
+.um-title .ut-icon{width:32px;height:32px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:16px}
+.um-sub{font-size:11px;color:var(--gray);margin-top:3px}
+.um-close{background:transparent;border:1px solid var(--border2);color:var(--gray);width:32px;height:32px;cursor:pointer;font-size:16px;transition:all .15s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.um-close:hover{border-color:var(--orange);color:var(--orange)}
+.um-steps{display:flex;padding:14px 28px;background:var(--bg4);border-bottom:1px solid var(--border)}
+.um-step{display:flex;align-items:center;gap:8px;flex:1}
+.um-step:not(:last-child)::after{content:'›';color:var(--gray3);font-size:18px;margin:0 6px}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;font-family:'Montserrat',sans-serif;flex-shrink:0;transition:all .3s}
+.step-num.done{background:var(--green);color:#000}
+.step-num.active{background:var(--orange);color:#fff}
+.step-num.pending{background:var(--bg3);color:var(--gray3);border:1px solid var(--border2)}
+.step-lbl{font-size:10px;font-weight:600;letter-spacing:.4px;font-family:'Montserrat',sans-serif}
+.step-lbl.active{color:var(--orange)}
+.step-lbl.done{color:var(--green)}
+.step-lbl.pending{color:var(--gray3)}
+.um-body{padding:22px 28px}
+.drop-zone{border:2px dashed var(--border2);padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--orange);background:rgba(255,69,0,.04)}
+.dz-icon{font-size:48px;margin-bottom:12px;display:block}
+.dz-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:var(--white);margin-bottom:6px}
+.dz-sub{font-size:11px;color:var(--gray);margin-bottom:14px}
+.dz-formats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.dz-fmt{padding:4px 12px;border:1px solid var(--border2);font-size:10px;font-weight:700;color:var(--gray);font-family:'Montserrat',sans-serif;letter-spacing:.5px}
+.dz-fmt.excel{border-color:rgba(0,200,83,.4);color:var(--green)}
+.dz-fmt.pdf{border-color:rgba(255,82,82,.4);color:var(--red)}
+.dz-btn{padding:10px 28px;background:var(--orange);border:none;color:#fff;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.dz-btn:hover{background:var(--orange2)}
+.preview-file-info{display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg4);border:1px solid var(--border);margin-bottom:16px}
+.pfi-icon{width:36px;height:36px;background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pfi-name{font-size:13px;font-weight:700;color:var(--white);font-family:'Montserrat',sans-serif}
+.pfi-meta{font-size:10px;color:var(--gray);margin-top:2px}
+.preview-tabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.ptab{padding:8px 16px;font-size:11px;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-family:'Montserrat',sans-serif}
+.ptab.active{color:var(--orange);border-bottom-color:var(--orange)}
+.ptab:hover{color:var(--gray2)}
+.preview-panel{display:none}
+.preview-panel.active{display:block}
+.map-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.map-item{background:var(--bg4);border:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.map-status{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+.map-status.ok{background:rgba(0,200,83,.15);color:var(--green)}
+.map-status.warn{background:rgba(255,193,7,.15);color:var(--yellow)}
+.map-status.err{background:rgba(255,82,82,.15);color:var(--red)}
+.map-label strong{color:var(--white);font-size:12px;display:block;font-family:'Montserrat',sans-serif;font-weight:600}
+.map-label span{font-size:10px;color:var(--gray)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:11px}
+.cmp-table thead tr{background:var(--orange)}
+.cmp-table thead th{padding:8px 12px;font-size:10px;font-weight:700;color:#fff;font-family:'Montserrat',sans-serif;letter-spacing:.3px;text-align:left}
+.cmp-table tbody tr{border-bottom:1px solid var(--border)}
+.cmp-table tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+.cmp-table td{padding:7px 12px;color:var(--gray2);font-size:11px}
+.cmp-table td.field{color:var(--white);font-weight:600}
+.cmp-table td.new{color:var(--green);font-weight:700;font-family:'Montserrat',sans-serif}
+.cmp-table td.old{color:var(--gray)}
+.delta{font-size:10px;font-weight:700;font-family:'Montserrat',sans-serif}
+.delta.up{color:var(--green)}.delta.dn{color:var(--red)}.delta.eq{color:var(--gray)}
+.um-footer{padding:14px 28px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--black);position:sticky;bottom:0;z-index:5}
+.um-footer-info{font-size:11px;color:var(--gray)}
+.um-actions{display:flex;gap:10px}
+.btn-cancel{background:transparent;border:1px solid var(--border2);color:var(--gray);padding:9px 20px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;transition:all .2s}
+.btn-cancel:hover{border-color:var(--gray);color:var(--white)}
+.btn-confirm-update{background:var(--orange);border:none;color:#fff;padding:9px 24px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;transition:background .2s;display:flex;align-items:center;gap:8px}
+.btn-confirm-update:hover{background:var(--orange2)}
+.btn-confirm-update:disabled{background:var(--gray3);cursor:not-allowed}
+.btn-confirm-update svg{width:14px;height:14px}
+.loading-bar{height:3px;background:var(--orange);width:0;transition:width .4s ease;margin-top:10px}
+
+/* ── MANUAL MODAL ────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal-box{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-top:3px solid var(--orange);
+  width:min(720px,96vw);max-height:88vh;
+  overflow-y:auto;padding:28px 32px;
+  position:relative;
+}
+.modal-box::-webkit-scrollbar{width:4px}
+.modal-box::-webkit-scrollbar-thumb{background:var(--border2)}
+.modal-close{
+  position:absolute;top:14px;right:16px;
+  background:transparent;border:none;
+  color:var(--gray);cursor:pointer;font-size:20px;line-height:1;
+  transition:color .15s;
+}
+.modal-close:hover{color:var(--orange)}
+.manual-title{
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:18px;
+  color:var(--white);margin-bottom:4px;
+}
+.manual-sub{font-size:11px;color:var(--gray);margin-bottom:22px}
+.manual-section{margin-bottom:20px}
+.manual-section h3{
+  font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;
+  color:var(--orange);letter-spacing:.8px;text-transform:uppercase;
+  margin-bottom:10px;padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+}
+.manual-item{
+  display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;
+}
+.manual-item .mi-icon{
+  width:22px;height:22px;border-radius:3px;
+  background:var(--orange3);border:1px solid var(--orange);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;
+}
+.manual-item .mi-text{font-size:12px;color:var(--gray2);line-height:1.5}
+.manual-item .mi-text strong{color:var(--white);font-weight:600}
+
+/* ── FOOTER ─────────────────────────────────── */
+.footer{
+  background:var(--black);
+  border-top:1px solid var(--border);
+  padding:10px 24px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--gray3);
+  font-family:'Montserrat',sans-serif;letter-spacing:.5px;
+  gap:16px;flex-wrap:wrap;
+}
+.term-tag{
+  display:inline-flex;align-items:center;
+  padding:4px 10px;font-size:12px;font-weight:700;
+  font-family:'Montserrat',sans-serif;letter-spacing:.5px;
+}
+
+/* ── SCROLLBAR ────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media(max-width:1100px){.kpi-g4,.kpi-g5{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:850px){.sidebar{display:none}.g2,.g21,.g12,.g13{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.page{padding:12px}.kpi-g4,.kpi-g5,.kpi-g3{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ TOPBAR ═══════════ -->
+<header class="topbar">
+  <div class="tb-brand">
+    <div class="tb-orange-bar"></div>
+    <div class="tb-logo">ns<span>tech</span></div>
+    <div class="tb-title">Performance nos <strong>Trilhos</strong> &nbsp;·&nbsp; Dashboard Operacional</div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-brand-right">
+      <div class="tb-period" id="tbPeriod">Análise Consolidada &nbsp;<span>01/01</span>&nbsp;à&nbsp;<span>31/05</span>&nbsp;de 2026</div>
+      <div class="tb-last-update" id="tbLastUpdate">
+        <span class="tlu-icon">🕐</span>
+        <span id="tluText">Nenhuma atualização registrada nesta sessão</span>
+      </div>
+    </div>
+    <!-- NOVO BOTÃO DE ATUALIZAÇÃO DESTACADO -->
+    <button class="btn-update-data" id="btnUpdateData" title="Atualizar dados do dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <div class="bud-text">
+        <span class="bud-main">Atualizar Base de Dados</span>
+        <span class="bud-sub">Upload Excel ou PDF</span>
+      </div>
+      <div class="bud-badge">NOVO</div>
+    </button>
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.pdf" style="display:none">
+    <div class="tb-nstech">nstech</div>
+  </div>
+</header>
+
+<!-- ═══════════ FILTERS ═══════════ -->
+<div class="filters-bar">
+  <div class="filter-group">
+    <span class="filter-label">Terminal</span>
+    <select class="filter-sel" id="fTerminal">
+      <option value="all">Todos</option>
+      <option value="TGRÃO">TGRÃO</option>
+      <option value="TEC">TEC</option>
+      <option value="COPERSUCAR">COPERSUCAR</option>
+      <option value="CLI">CLI</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Mês</span>
+    <select class="filter-sel" id="fMes">
+      <option value="all">Todos</option>
+      <option value="0">Janeiro</option>
+      <option value="1">Fevereiro</option>
+      <option value="2">Março</option>
+      <option value="3">Abril</option>
+      <option value="4">Maio</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Produto</span>
+    <select class="filter-sel" id="fProduto">
+      <option value="all">Todos</option>
+      <option value="Açúcar">Açúcar</option>
+      <option value="Soja">Soja</option>
+      <option value="Milho">Milho</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Operador</span>
+    <select class="filter-sel" id="fOperador">
+      <option value="all">Todos</option>
+      <option value="RUMO">RUMO</option>
+      <option value="MRS">MRS</option>
+      <option value="VLI">VLI</option>
+    </select>
+  </div>
+  <div class="filter-divider"></div>
+  <button class="btn-clear" id="btnClear">✕ Limpar Filtros</button>
+  <div class="filter-spacer"></div>
+  <button class="btn-export" id="btnExportPNG" title="Exportar página atual como imagem PNG">⬇ DASH</button>
+  <button class="btn-export" id="btnExportPDF" title="Exportar apresentação PDF completa (todas as seções)">⬇ PDF</button>
+  <button class="btn-export" id="btnExportXLSX" title="Exportar dados completos em Excel">⬇ Excel</button>
+</div>
+
+<!-- ═══════════ SHELL ═══════════ -->
+<!-- ═══════════ SIDEBAR TOGGLE ═══════════ -->
+<button class="sidebar-toggle" id="sidebarToggle" title="Recolher/Expandir Menu">
+  <svg viewBox="0 0 6 10"><path d="M5 1L1 5l4 4"/></svg>
+</button>
+
+<!-- ═══════════ MANUAL MODAL ═══════════ -->
+<div class="modal-overlay" id="manualModal">
+  <div class="modal-box">
+    <button class="modal-close" id="manualClose">✕</button>
+    <div class="manual-title">📋 Manual de Funcionalidades</div>
+    <div class="manual-sub">Dashboard Operacional NSTECH · Versão 1.0 · Performance nos Trilhos 2026</div>
+
+    <div class="manual-section">
+      <h3>🔍 Navegação e Layout</h3>
+      <div class="manual-item"><div class="mi-icon">☰</div><div class="mi-text"><strong>Menu Lateral (Sidebar)</strong> — Navegue entre as 16 seções clicando em qualquer item. O botão laranja na lateral recolhe ou expande o menu a qualquer momento.</div></div>
+      <div class="manual-item"><div class="mi-icon">📊</div><div class="mi-text"><strong>Páginas</strong> — Cada seção carrega seus gráficos e tabelas de forma independente e rápida ao ser selecionada pela primeira vez.</div></div>
+      <div class="manual-item"><div class="mi-icon">🖥</div><div class="mi-text"><strong>Responsivo</strong> — O dashboard adapta-se a telas menores automaticamente. Em mobile, o menu fica oculto.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>🎛 Filtros Globais</h3>
+      <div class="manual-item"><div class="mi-icon">🏭</div><div class="mi-text"><strong>Terminal</strong> — Filtra gráficos e tabelas para exibir apenas o terminal selecionado (TGRÃO, TEC, COPERSUCAR ou CLI). "Todos" mostra a visão consolidada.</div></div>
+      <div class="manual-item"><div class="mi-icon">📅</div><div class="mi-text"><strong>Mês</strong> — Restringe a análise ao mês escolhido (Jan a Mai). Os gráficos de evolução temporal destacam o período selecionado.</div></div>
+      <div class="manual-item"><div class="mi-icon">📦</div><div class="mi-text"><strong>Produto</strong> — Filtra por commodity operada: Açúcar, Soja ou Milho. Afeta gráficos de volume e distribuição de produtos.</div></div>
+      <div class="manual-item"><div class="mi-icon">🚂</div><div class="mi-text"><strong>Operador</strong> — Filtra por ferrovia: RUMO, MRS ou VLI. Útil para análises de responsabilidade de paradas e volume por operador.</div></div>
+      <div class="manual-item"><div class="mi-icon">✕</div><div class="mi-text"><strong>Limpar Filtros</strong> — Restaura todos os filtros para "Todos" e recarrega os gráficos no estado consolidado.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>📤 Exportação de Dados</h3>
+      <div class="manual-item"><div class="mi-icon">🖼</div><div class="mi-text"><strong>PNG</strong> — Exporta todos os gráficos visíveis da página ativa como imagem de alta resolução. Ideal para apresentações e e-mails.</div></div>
+      <div class="manual-item"><div class="mi-icon">📄</div><div class="mi-text"><strong>PDF</strong> — Gera um PDF da página atual com todos os gráficos, KPIs e tabelas. Use o diálogo de impressão do navegador para salvar (Ctrl+P / Cmd+P).</div></div>
+      <div class="manual-item"><div class="mi-icon">📊</div><div class="mi-text"><strong>Excel</strong> — Exporta todos os dados consolidados do dashboard em formato .xlsx com múltiplas abas: Volume, Mensal, Paradas, Eficiência, KPIs e Recomendações.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>📥 Importação de Novos Dados</h3>
+      <div class="manual-item"><div class="mi-icon">⬆</div><div class="mi-text"><strong>Importar XLSX / CSV</strong> — Clique no botão laranja no topo direito e selecione o arquivo Excel ou CSV atualizado. O dashboard detecta automaticamente as abas <em>Volume Operacional</em> e <em>Produtividade Geral</em> e atualiza todos os gráficos sem recarregar a página.</div></div>
+      <div class="manual-item"><div class="mi-icon">ℹ</div><div class="mi-text"><strong>Formato esperado</strong> — O arquivo deve seguir a estrutura do <em>Dashboard_Operacional_1.xlsx</em> original. As abas reconhecidas são: Volume Operacional, Produtividade Geral, Análise Eficiência, KPIs &amp; LPIs, Sazonalidade, Horas Perdidas.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>📈 Seções Disponíveis</h3>
+      <div class="manual-item"><div class="mi-icon">★</div><div class="mi-text"><strong>Dashboard Operacional</strong> — Visão consolidada: 8 KPIs principais, gráfico de produtividade, distribuição de paradas, volume mensal e tabela resumo.</div></div>
+      <div class="manual-item"><div class="mi-icon">📦</div><div class="mi-text"><strong>Por Terminal (TGRÃO, TEC, COP, CLI)</strong> — Análise individual com números hero, gráfico mensal colorido por mês (padrão do PowerPoint), paradas e tabela detalhada.</div></div>
+      <div class="manual-item"><div class="mi-icon">🔄</div><div class="mi-text"><strong>Janeiro × Maio</strong> — Comparativo entre o primeiro e o último mês com variação percentual, gráfico comparativo e tabela de delta.</div></div>
+      <div class="manual-item"><div class="mi-icon">⚠</div><div class="mi-text"><strong>Riscos &amp; Ações</strong> — Matriz de riscos, distribuição por nível (Alto/Médio/Oportunidade) e plano de ação com responsáveis e status.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>💡 Dicas de Uso</h3>
+      <div class="manual-item"><div class="mi-icon">💡</div><div class="mi-text">Passe o mouse sobre qualquer barra ou ponto do gráfico para ver o tooltip com o valor exato.</div></div>
+      <div class="manual-item"><div class="mi-icon">💡</div><div class="mi-text">Use <strong>Terminal + Mês</strong> combinados para análises específicas como "CLI em Fevereiro" (melhor mês do período).</div></div>
+      <div class="manual-item"><div class="mi-icon">💡</div><div class="mi-text">O botão <strong>PDF</strong> abre o diálogo de impressão. Selecione "Salvar como PDF" e escolha "Layout Paisagem" para melhor resultado.</div></div>
+      <div class="manual-item"><div class="mi-icon">💡</div><div class="mi-text">O Excel exportado contém dados de todas as abas — ideal para análises adicionais no próprio Excel ou Power BI.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: GUIA DE KPIs ═══════════ -->
+<div class="modal-overlay" id="kpiInfoModal">
+  <div class="modal-box" style="width:min(780px,96vw)">
+    <button class="modal-close" id="kpiInfoClose">✕</button>
+    <div class="manual-title">📊 Guia de KPIs, Relatórios e Terminais</div>
+    <div class="manual-sub">O que cada indicador, análise, terminal, moega e operador significa no contexto operacional portuário</div>
+
+    <div class="manual-section">
+      <h3>📈 KPIs — Indicadores Chave de Desempenho</h3>
+      <div class="manual-item"><div class="mi-icon">⚡</div><div class="mi-text"><strong>Taxa Vagão/Hora (Vgs/Hr)</strong> — Mede a produtividade operacional: quantos vagões são descarregados por hora em cada terminal ou moega. Quanto maior, melhor o desempenho.</div></div>
+      <div class="manual-item"><div class="mi-icon">📦</div><div class="mi-text"><strong>Volume de Vagões</strong> — Total de vagões processados no período. Indica a capacidade de recebimento e descarga do terminal.</div></div>
+      <div class="manual-item"><div class="mi-icon">⚖</div><div class="mi-text"><strong>Volume Descarregado (ton)</strong> — Peso total em toneladas das commodities descarregadas. Reflete diretamente o resultado econômico da operação.</div></div>
+      <div class="manual-item"><div class="mi-icon">🎯</div><div class="mi-text"><strong>Eficiência Operacional (%)</strong> — Percentual do tempo em que o terminal está efetivamente operando (descarregando), excluindo paradas programadas e não programadas.</div></div>
+      <div class="manual-item"><div class="mi-icon">📏</div><div class="mi-text"><strong>Taxa de Utilização (%)</strong> — Proporção do tempo disponível que está sendo efetivamente usado na operação. Meta: acima de 80%.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>⏸ LPIs — Indicadores de Processo (Paradas)</h3>
+      <div class="manual-item"><div class="mi-icon">🚂</div><div class="mi-text"><strong>Ferrovia (%)</strong> — Percentual do tempo parado por responsabilidade da ferrovia (atraso na entrega, problemas com vagões, documentação etc.). Principal gargalo operacional.</div></div>
+      <div class="manual-item"><div class="mi-icon">🏭</div><div class="mi-text"><strong>Terminal (%)</strong> — Tempo parado por responsabilidade do próprio terminal (manutenção de equipamentos, reuniões, falta de alívio, problemas operacionais internos).</div></div>
+      <div class="manual-item"><div class="mi-icon">▶</div><div class="mi-text"><strong>Operação (%)</strong> — Percentual de tempo efetivamente em descarga. A soma Ferrovia + Terminal + Operação = 100% do tempo analisado.</div></div>
+      <div class="manual-item"><div class="mi-icon">⏱</div><div class="mi-text"><strong>Tempo Médio de Parada (min)</strong> — Duração média de cada evento de parada. Eventos longos indicam falhas sistêmicas; eventos curtos indicam intermitências.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>🏭 Terminais</h3>
+      <div class="manual-item"><div class="mi-icon" style="background:rgba(237,125,49,.15)">T</div><div class="mi-text"><strong>TGRÃO</strong> — Terminal Graneleiro. Opera com 1 moega (Moegão Terra). Especializado em grãos como soja e milho. Menor volume do grupo, alta estabilidade operacional.</div></div>
+      <div class="manual-item"><div class="mi-icon" style="background:rgba(68,114,196,.15)">T</div><div class="mi-text"><strong>TEC</strong> — Terminal de granéis sólidos. 4 moegas: Linha 12A, Moegão 1, Moegão 2 e Moegão 3. Moegão 3 sem operação registrada no período. Maior crescimento do período.</div></div>
+      <div class="manual-item"><div class="mi-icon" style="background:rgba(165,165,165,.15)">C</div><div class="mi-text"><strong>COPERSUCAR (COP)</strong> — Terminal da Cooperativa de Produtores de Cana-de-Açúcar. 3 linhas: Moegão, Linha 5 e Linha 6. Principal commodity: Açúcar. Maior impacto de paradas por ferrovia (42%).</div></div>
+      <div class="manual-item"><div class="mi-icon" style="background:rgba(255,69,0,.15)">C</div><div class="mi-text"><strong>CLI</strong> — Terminal de maior volume do grupo. 5 moegas ativas: Costa Leite Mar, Costa Leite Terra, Moegão Mar, Moegão Terra e T23. Opera Açúcar, Soja e Milho. Maior produtividade: 12.03 Vgs/Hr.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>⚙ Moegas</h3>
+      <div class="manual-item"><div class="mi-icon">⚙</div><div class="mi-text"><strong>Moega</strong> — Equipamento receptor de granéis. Recebe os vagões por gravidade ou tombamento, encaminhando o produto para correias transportadoras e depois aos silos ou navios.</div></div>
+      <div class="manual-item"><div class="mi-icon">🌊</div><div class="mi-text"><strong>Mar vs Terra</strong> — Moegas Mar recebem carga para embarque marítimo direto. Moegas Terra direcionam para armazenagem interna ou processamento antes do embarque.</div></div>
+      <div class="manual-item"><div class="mi-icon">🔢</div><div class="mi-text"><strong>Ranking de Moegas</strong> — A seção "Análise de Moegas" classifica todas as 13 moegas por volume e produtividade, permitindo identificar gargalos específicos por equipamento.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>🚂 Operadores Ferroviários</h3>
+      <div class="manual-item"><div class="mi-icon">R</div><div class="mi-text"><strong>RUMO</strong> — Maior operadora ferroviária do Brasil. Responsável pela malha sul e sudeste. Maior participação no volume entregue aos terminais analisados.</div></div>
+      <div class="manual-item"><div class="mi-icon">M</div><div class="mi-text"><strong>MRS Logística</strong> — Opera a malha ferroviária sudeste (RJ, SP, MG). Segundo maior participante no volume de entregas aos terminais.</div></div>
+      <div class="manual-item"><div class="mi-icon">V</div><div class="mi-text"><strong>VLI</strong> — Valor da Logística Integrada. Opera malhas centro-norte e nordeste. Menor participação no mix atual dos terminais analisados.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>📊 Análises Disponíveis</h3>
+      <div class="manual-item"><div class="mi-icon">📈</div><div class="mi-text"><strong>Tendência</strong> — Gráfico de linha mostrando a evolução mensal do volume de vagões por terminal de Janeiro a Maio 2026. CLI e TEC apresentam curvas ascendentes.</div></div>
+      <div class="manual-item"><div class="mi-icon">🔁</div><div class="mi-text"><strong>Janeiro × Maio</strong> — Comparativo direto entre o primeiro e o último mês do período, mostrando crescimento, queda e variação percentual por terminal.</div></div>
+      <div class="manual-item"><div class="mi-icon">⚠</div><div class="mi-text"><strong>Impacto de Paradas</strong> — Detalha o percentual de tempo perdido por categoria (Ferrovia, Terminal, Operação) em cada terminal e por moega (CLI). Inclui heatmap de ferrovia por moega e mês.</div></div>
+      <div class="manual-item"><div class="mi-icon">🎯</div><div class="mi-text"><strong>Planejado × Realizado</strong> — Compara a meta de vagões planejada com o volume efetivamente entregue, calculando o atingimento percentual e o desvio mês a mês.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: MANUAL DE COLABORAÇÃO ═══════════ -->
+<div class="modal-overlay" id="colaboracaoModal">
+  <div class="modal-box" style="width:min(780px,96vw)">
+    <button class="modal-close" id="colaboracaoClose">✕</button>
+    <div class="manual-title">🤝 Manual de Colaboração</div>
+    <div class="manual-sub">Como os dados são coletados, de onde vêm e como atualizar o Dashboard · Em fase de atualização contínua</div>
+
+    <div style="background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.3);border-left:3px solid var(--yellow);padding:10px 14px;margin-bottom:18px;font-size:11px;color:var(--yellow)">
+      ⚠ Este dashboard está em <strong>fase de atualização contínua</strong>. Novas funcionalidades, indicadores e análises são incorporados a cada ciclo operacional. Contribuições e sugestões são bem-vindas.
+    </div>
+
+    <div class="manual-section">
+      <h3>📁 Fonte de Dados Oficial</h3>
+      <div class="manual-item"><div class="mi-icon">📊</div><div class="mi-text"><strong>Arquivo principal:</strong> <em>Dashboard_Operacional_1.xlsx</em> — Base de dados oficial da NSTECH com 51 abas cobrindo todos os terminais, moegas, produtos e operadores do Porto de Santos.</div></div>
+      <div class="manual-item"><div class="mi-icon">📋</div><div class="mi-text"><strong>Abas reconhecidas:</strong> Volume Operacional · Produtividade Geral · Análise por Moegas (por terminal) · Comparativo Terminais · KPIs &amp; LPIs · Análise Eficiência · Horas Perdidas · Tendências · Sazonalidade.</div></div>
+      <div class="manual-item"><div class="mi-icon">🏗</div><div class="mi-text"><strong>Origem dos dados:</strong> Sistemas operacionais dos terminais portuários → Consolidação pela equipe de análise → Validação gerencial → Exportação para Excel → Upload no Dashboard.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>🔄 Periodicidade de Atualização</h3>
+      <div class="manual-item"><div class="mi-icon">📅</div><div class="mi-text"><strong>Mensal (padrão):</strong> Ao final de cada mês, a base é consolidada com todos os dados do período e um novo arquivo Excel é gerado para upload.</div></div>
+      <div class="manual-item"><div class="mi-icon">📆</div><div class="mi-text"><strong>Quinzenal:</strong> A cada 15 dias, pode ser feita uma atualização parcial com os dados disponíveis até a data, marcando claramente o período coberto.</div></div>
+      <div class="manual-item"><div class="mi-icon">🗓</div><div class="mi-text"><strong>Semanal:</strong> Para acompanhamento gerencial intensivo, atualizações semanais são possíveis com o arquivo Excel atualizado até aquela semana.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>📤 Passo a Passo — Como Atualizar</h3>
+      <div class="manual-item"><div class="mi-icon">1</div><div class="mi-text"><strong>Preparar o arquivo:</strong> Abra a base de dados Excel mais recente. Certifique-se de que as abas seguem o mesmo formato do arquivo original (nomes de abas idênticos, mesmas colunas).</div></div>
+      <div class="manual-item"><div class="mi-icon">2</div><div class="mi-text"><strong>Validar os dados:</strong> Confirme que os dados de todos os terminais (TGRÃO, TEC, COP, CLI) estão preenchidos para o período. Verifique se as colunas de Taxa, Volume e Paradas estão corretas.</div></div>
+      <div class="manual-item"><div class="mi-icon">3</div><div class="mi-text"><strong>Acessar o Dashboard:</strong> Abra o arquivo NSTECH_Dashboard_Executivo_2026.html em qualquer navegador moderno (Chrome, Edge, Firefox). Não precisa de servidor ou instalação.</div></div>
+      <div class="manual-item"><div class="mi-icon">4</div><div class="mi-text"><strong>Importar:</strong> Clique no botão laranja <em>"Atualizar Base de Dados"</em> no topo direito. Selecione o arquivo Excel atualizado. O dashboard detecta automaticamente as abas e atualiza todos os gráficos.</div></div>
+      <div class="manual-item"><div class="mi-icon">5</div><div class="mi-text"><strong>Confirmar usuário:</strong> Digite seu nome/login quando solicitado (ex: lzoliveira). Isso registra quem realizou a atualização, data e hora no Log de Alterações.</div></div>
+      <div class="manual-item"><div class="mi-icon">6</div><div class="mi-text"><strong>Verificar:</strong> Confira os KPIs principais na seção "Dashboard Operacional". Navegue pelos terminais para validar se os números estão coerentes com o arquivo enviado.</div></div>
+      <div class="manual-item"><div class="mi-icon">7</div><div class="mi-text"><strong>Exportar:</strong> Se necessário, exporte o dashboard atualizado em PNG (botão ⬇ DASH) ou PDF (botão ⬇ PDF) para compartilhamento com a diretoria.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>⚠ Regras de Qualidade dos Dados</h3>
+      <div class="manual-item"><div class="mi-icon">✓</div><div class="mi-text">Nunca inserir dados estimados ou fictícios na base. Todos os valores devem ser extraídos dos sistemas operacionais oficiais.</div></div>
+      <div class="manual-item"><div class="mi-icon">✓</div><div class="mi-text">Manter os nomes das abas do Excel exatamente como no arquivo original para garantir o mapeamento automático pelo Dashboard.</div></div>
+      <div class="manual-item"><div class="mi-icon">✓</div><div class="mi-text">Sempre registrar o período coberto no nome do arquivo (ex: Dashboard_Operacional_Jan_Jun_2026.xlsx).</div></div>
+      <div class="manual-item"><div class="mi-icon">✓</div><div class="mi-text">Em caso de dados ausentes para algum mês/terminal, manter as células em branco (não preencher com zero, pois zero é um valor operacional válido).</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>👥 Responsáveis pela Atualização</h3>
+      <div class="manual-item"><div class="mi-icon">📊</div><div class="mi-text"><strong>Coleta e Consolidação:</strong> Analistas Luiz C. Oliveira e Gabriela Vasconcelos — responsáveis pela extração, validação e consolidação dos dados operacionais.</div></div>
+      <div class="manual-item"><div class="mi-icon">✅</div><div class="mi-text"><strong>Validação Operacional:</strong> Coordenador Marcel de Souza Silva — revisão dos dados antes do upload, garantindo consistência com a operação real.</div></div>
+      <div class="manual-item"><div class="mi-icon">👁</div><div class="mi-text"><strong>Aprovação Gerencial:</strong> Gerente Diego Brazão — aprovação final e distribuição para diretoria e comitês operacionais.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: GLOSSÁRIO ═══════════ -->
+<div class="modal-overlay" id="glossarioModal">
+  <div class="modal-box" style="width:min(820px,96vw)">
+    <button class="modal-close" id="glossarioClose">✕</button>
+    <div class="manual-title">📖 Glossário Técnico Operacional</div>
+    <div class="manual-sub">Siglas, termos técnicos e definições utilizadas no contexto das operações portuárias de granéis · Porto de Santos</div>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <input id="glossSearch" placeholder="🔍 Buscar termo ou sigla..." style="flex:1;min-width:200px;background:var(--bg4);border:1px solid var(--border2);color:var(--white);padding:8px 12px;font-family:'Inter',sans-serif;font-size:12px;outline:none;border-radius:var(--r-sm)">
+      <select id="glossFilter" style="background:var(--bg4);border:1px solid var(--border2);color:var(--white);padding:8px 12px;font-family:'Inter',sans-serif;font-size:11px;outline:none;border-radius:var(--r-sm)">
+        <option value="all">Todas as categorias</option>
+        <option value="paradas">Paradas Operacionais</option>
+        <option value="vagoes">Condições de Vagões</option>
+        <option value="terminais">Terminais & Moegas</option>
+        <option value="ferroviario">Ferroviário</option>
+        <option value="kpi">KPIs & Métricas</option>
+      </select>
+    </div>
+    <div id="glossList"></div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: LOG DE ALTERAÇÕES ═══════════ -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal-box" style="width:min(760px,96vw)">
+    <button class="modal-close" id="logClose">✕</button>
+    <div class="manual-title">🗒 Log de Alterações</div>
+    <div class="manual-sub">Registro automático de todas as atualizações realizadas neste dashboard</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+      <span style="font-size:11px;color:var(--gray);flex:1" id="logCount">Carregando registros…</span>
+      <button onclick="clearLog()" style="background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.3);color:var(--red);padding:5px 14px;cursor:pointer;font-size:10px;font-weight:700;font-family:'Montserrat',sans-serif;letter-spacing:.5px">🗑 LIMPAR LOG</button>
+    </div>
+    <div id="logList"></div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: CRÉDITOS & VERSÃO ═══════════ -->
+<div class="modal-overlay" id="creditosModal">
+  <div class="modal-box" style="width:min(680px,96vw)">
+    <button class="modal-close" id="creditosClose">✕</button>
+
+    <!-- Capa estilo NSTECH -->
+    <div style="background:var(--black);margin:-28px -32px 24px -32px;padding:32px;border-bottom:2px solid var(--orange);position:relative;overflow:hidden">
+      <div style="position:absolute;left:0;top:0;width:6px;height:100%;background:var(--orange)"></div>
+      <div style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:28px;color:var(--white);letter-spacing:-1px;margin-bottom:4px">Performance nos <span style="color:var(--orange)">Trilhos</span></div>
+      <div style="font-size:13px;color:var(--gray);margin-bottom:14px">Dashboard Operacional NSTECH · Porto de Santos · 2026</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span id="versionBadge" style="background:var(--orange);color:#fff;padding:4px 14px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;letter-spacing:.8px">Versão 1.0</span>
+        <span style="background:var(--bg3);border:1px solid var(--border2);color:var(--gray);padding:4px 14px;font-size:11px;font-family:'Montserrat',sans-serif">Jan–Mai 2026</span>
+        <span style="background:var(--bg3);border:1px solid var(--border2);color:var(--gray);padding:4px 14px;font-size:11px;font-family:'Montserrat',sans-serif" id="buildDate">Build: 05/2026</span>
+      </div>
+    </div>
+
+    <div class="manual-section">
+      <h3>🤖 Plataforma & Tecnologia</h3>
+      <div class="manual-item"><div class="mi-icon">🤖</div><div class="mi-text"><strong>Construído com Claude IA (Anthropic)</strong> — Este dashboard foi inteiramente desenvolvido com auxílio da Inteligência Artificial Claude, modelo Sonnet 4, da empresa Anthropic. A IA foi responsável por toda a arquitetura, código HTML/CSS/JavaScript, lógica de dados e design visual.</div></div>
+      <div class="manual-item"><div class="mi-icon">📊</div><div class="mi-text"><strong>Tecnologias utilizadas:</strong> HTML5 · CSS3 · JavaScript ES6+ · Chart.js 4.4.1 · XLSX.js 0.18.5 · jsPDF 2.5.1 · html2canvas 1.4.1 · Google Fonts (Montserrat + Inter) · LocalStorage API.</div></div>
+      <div class="manual-item"><div class="mi-icon">🌐</div><div class="mi-text"><strong>Plataforma:</strong> claude.ai — Interface web da Anthropic, utilizada para desenvolvimento iterativo e refinamento contínuo do dashboard operacional.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>👥 Equipe do Projeto</h3>
+      <div class="manual-item"><div class="mi-icon">📊</div><div class="mi-text"><strong>Analista de Dados:</strong> Luiz C. Oliveira — Coleta, consolidação, validação de dados operacionais e coordenação do desenvolvimento do dashboard.</div></div>
+      <div class="manual-item"><div class="mi-icon">📊</div><div class="mi-text"><strong>Analista de Dados:</strong> Gabriela Vasconcelos — Análise operacional, validação de KPIs e suporte à construção das visualizações.</div></div>
+      <div class="manual-item"><div class="mi-icon">🎯</div><div class="mi-text"><strong>Coordenador Operacional:</strong> Marcel de Souza Silva — Supervisão técnica da operação portuária e validação dos indicadores operacionais.</div></div>
+      <div class="manual-item"><div class="mi-icon">👔</div><div class="mi-text"><strong>Gerente Operacional:</strong> Diego Brazão — Gestão estratégica, aprovação das análises e distribuição para diretoria e comitês.</div></div>
+    </div>
+
+    <div class="manual-section">
+      <h3>📋 Histórico de Versões</h3>
+      <div id="versionHistory"></div>
+    </div>
+
+    <div style="background:var(--bg4);border:1px solid var(--border);padding:14px;text-align:center;margin-top:8px">
+      <div style="font-size:10px;color:var(--gray3);font-family:'Montserrat',sans-serif;letter-spacing:.5px">
+        © GBM Tech &amp; Control by NSTECH · Produzido em 05/2026 · Porto de Santos<br>
+        Criado com auxílio de Inteligência Artificial Claude IA (Anthropic) · <span style="color:var(--orange)">claude.ai</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shell" id="mainShell">
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<nav class="sidebar">
+  <div class="nav-section">Visão Executiva</div>
+  <button class="nav-item active" data-p="overview"><span class="nd"></span>Dashboard Operacional<span class="nbadge">★</span></button>
+  <button class="nav-item" data-p="volume"><span class="nd"></span>Volume Operacional</button>
+  <button class="nav-item" data-p="taxa"><span class="nd"></span>Taxa Vagão/Hora</button>
+  <button class="nav-item" data-p="tendencia"><span class="nd"></span>Tendência</button>
+  <button class="nav-item" data-p="paradas"><span class="nd"></span>Impacto Paradas</button>
+  <button class="nav-item" data-p="jan_mai"><span class="nd"></span>Janeiro × Maio</button>
+
+  <div class="nav-section">Por Terminal</div>
+  <button class="nav-item" data-p="tgrao"><span class="nd"></span>TGRÃO</button>
+  <button class="nav-item" data-p="tec"><span class="nd"></span>TEC</button>
+  <button class="nav-item" data-p="cop"><span class="nd"></span>COPERSUCAR</button>
+  <button class="nav-item" data-p="cli"><span class="nd"></span>CLI</button>
+
+  <div class="nav-section">Análises</div>
+  <button class="nav-item" data-p="moegas"><span class="nd"></span>Análise Moegas</button>
+  <button class="nav-item" data-p="produtos"><span class="nd"></span>Produtos &amp; Operadores</button>
+  <button class="nav-item" data-p="planejado"><span class="nd"></span>Planejado × Realizado</button>
+  <button class="nav-item" data-p="eficiencia"><span class="nd"></span>Eficiência</button>
+  <button class="nav-item" data-p="kpis"><span class="nd"></span>KPIs &amp; LPIs</button>
+  <button class="nav-item" data-p="riscos"><span class="nd"></span>Riscos &amp; Ações</button>
+  <div class="nav-section">Sistema</div>
+  <button class="nav-item" id="btnManual"><span class="nd"></span>📋 Manual de Uso<span class="nbadge">?</span></button>
+  <button class="nav-item" id="btnKpiInfo"><span class="nd"></span>📊 Guia de KPIs</button>
+  <button class="nav-item" id="btnColaboracao"><span class="nd"></span>🤝 Manual de Colaboração</button>
+  <button class="nav-item" id="btnGlossario"><span class="nd"></span>📖 Glossário Técnico</button>
+  <button class="nav-item" id="btnLog"><span class="nd"></span>🗒 Log de Alterações</button>
+  <button class="nav-item" id="btnCreditos"><span class="nd"></span>🏆 Créditos & Versão</button>
+
+</nav>
+
+<!-- ═══════════ MAIN CONTENT ═══════════ -->
+<main class="main">
+
+<!-- ══ OVERVIEW ══ -->
+<div class="page active" id="page-overview">
+
+  <!-- Validation Banner -->
+  <div class="validation-banner">
+    <div class="vb-item"><div class="vb-label">Terminais</div><div class="vb-val orange">4</div></div>
+    <div class="vb-item"><div class="vb-label">Moegas</div><div class="vb-val orange">13</div></div>
+    <div class="vb-item"><div class="vb-label">Período</div><div class="vb-val">01/01–31/05/2026</div></div>
+    <div class="vb-item"><div class="vb-label">Total Vagões</div><div class="vb-val orange">72.885</div></div>
+    <div class="vb-item"><div class="vb-label">Volume (ton)</div><div class="vb-val orange">186.753</div></div>
+    <div class="vb-item"><div class="vb-label">Produtos</div><div class="vb-val">3</div></div>
+    <div class="vb-item"><div class="vb-label">Operadores</div><div class="vb-val">3</div></div>
+    <div class="vb-item"><div class="vb-label">Fonte</div><div class="vb-val">Dashboard_Operacional_1.xlsx</div></div>
+  </div>
+
+  <div class="page-header">
+    <div class="ph-accent"></div>
+    <div class="ph-main">
+      <div class="ph-title">Dashboard <span class="hl">Operacional</span></div>
+      <div class="ph-sub">Análise Consolidada · 01/01/2026 à 31/05/2026 · Porto de Santos · Terminais: TGRÃO · TEC · COPERSUCAR · CLI</div>
+      <div class="ph-last-update" id="phLastUpdate" style="font-size:10px;color:var(--gray);margin-top:4px;display:none">
+        <span style="color:var(--green)">●</span>&nbsp;<span id="phLastUpdateText"></span>
+      </div>
+    </div>
+    <div class="ph-badge">Jan–Mai 2026</div>
+  </div>
+
+  <!-- 8 KPIs principais -->
+  <div class="kpi-grid kpi-g4" id="ov-kpis"></div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Produtividade Vgs/Hr por Terminal</span><span class="ct-badge">5 MESES</span></div>
+      <div class="chart-wrap h260"><canvas id="c-ov-prod"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Impacto das Paralisações por Terminal (%)</span><span class="ct-badge">PARADAS</span></div>
+      <div class="chart-wrap h260"><canvas id="c-ov-paradas"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume Mensal — Todos os Terminais</span></div>
+      <div class="chart-wrap h240"><canvas id="c-ov-mensal"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Distribuição de Volume por Terminal</span></div>
+      <div class="chart-wrap h240"><canvas id="c-ov-donut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Tabela Resumo — 4 Terminais</span></div>
+    <div class="tbl-wrap"><table id="tbl-ov"></table></div>
+  </div>
+</div>
+
+<!-- ══ VOLUME ══ -->
+<div class="page" id="page-volume">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Volume <span class="hl">Operacional</span></div>
+    <div class="ph-sub">Vagões operados por terminal, moega e mês · Jan–Mai 2026</div>
+  </div></div>
+  <div class="kpi-grid kpi-g4" id="vol-kpis"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Vagões por Terminal — Acumulado</span></div>
+      <div class="chart-wrap h260"><canvas id="c-vol-total"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Evolução Mensal — Todos os Terminais</span></div>
+      <div class="chart-wrap h260"><canvas id="c-vol-evol"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Ranking de Terminais por Volume</span></div>
+    <div id="vol-wf" style="padding:8px 0"></div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Volume por Terminal e Mês</span></div>
+    <div class="tbl-wrap"><table id="tbl-vol"></table></div>
+  </div>
+</div>
+
+<!-- ══ TAXA ══ -->
+<div class="page" id="page-taxa">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Taxa <span class="hl">Vagão/Hora</span></div>
+    <div class="ph-sub">Produtividade operacional · Vgs/Hr por terminal e moega</div>
+  </div></div>
+  <div class="kpi-grid kpi-g4" id="taxa-kpis"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Taxa Vgs/Hr por Terminal</span></div>
+      <div class="chart-wrap h260"><canvas id="c-taxa-bar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Evolução Mensal da Taxa Vgs/Hr</span></div>
+      <div class="chart-wrap h260"><canvas id="c-taxa-evol"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Taxa por Moega — CLI</span></div>
+      <div class="chart-wrap h240"><canvas id="c-taxa-moegas"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Ranking de Produtividade</span></div>
+      <div id="taxa-rank" style="padding:8px 0"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TENDÊNCIA ══ -->
+<div class="page" id="page-tendencia">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title"><span class="hl">Tendência</span> Operacional</div>
+    <div class="ph-sub">Evolução histórica · Vgs/Hr 2026 · Série temporal por terminal</div>
+  </div></div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Vgs/Hr — Evolução 2026</span><span class="ct-badge">SÉRIE TEMPORAL</span></div>
+    <div class="chart-wrap h340"><canvas id="c-tend"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Evolução Semanal — Produtividade &amp; Eficiência</span></div>
+      <div class="chart-wrap h240"><canvas id="c-tend-sem"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Análise de Tendência</span></div>
+      <div class="tbl-wrap" style="max-height:280px;overflow-y:auto"><table id="tbl-tend"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PARADAS ══ -->
+<div class="page" id="page-paradas">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Impacto das <span class="hl">Paradas Operacionais</span></div>
+    <div class="ph-sub">Ferrovia × Terminal × Operação · % de impacto por terminal e moega</div>
+  </div></div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Impacto das Paralaisações por Terminal (%)</span></div>
+    <div class="chart-wrap h300"><canvas id="c-par-main"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Impacto das Paradas Operacionais (%) por Moega — CLI</span></div>
+      <div class="chart-wrap h280"><canvas id="c-par-moegas"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Heatmap — Paradas por Moega e Mês (CLI)</span></div>
+      <div id="par-heatmap"></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Distribuição Média Geral</span></div>
+      <div class="chart-wrap h240"><canvas id="c-par-donut"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Barras de Impacto por Terminal</span></div>
+      <div id="par-pbars" style="padding-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ JAN x MAI ══ -->
+<div class="page" id="page-jan_mai">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Comparativo <span class="hl">Janeiro × Maio</span></div>
+    <div class="ph-sub">Crescimento, variação percentual e tendência entre início e fim do período</div>
+  </div></div>
+  <div class="kpi-grid kpi-g4" id="jm-kpis"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume por Terminal — Jan vs Mai</span></div>
+      <div class="chart-wrap h280"><canvas id="c-jm-vol"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Taxa Vgs/Hr — Jan vs Mai</span></div>
+      <div class="chart-wrap h280"><canvas id="c-jm-taxa"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Tabela Comparativa Janeiro × Maio</span></div>
+    <div class="tbl-wrap"><table id="tbl-jm"></table></div>
+  </div>
+</div>
+
+<!-- ══ TGRÃO ══ -->
+<div class="page" id="page-tgrao">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Análise Operacional | <span class="hl">TGRÃO</span></div>
+    <div class="ph-sub">Moegão – Terra · Operador RUMO · Produto: Milho &amp; Soja · Jan–Mai 2026</div>
+  </div></div>
+  <div class="g12">
+    <div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" id="tgrao-vag">10.852</div>
+        <div class="hero-unit">Vagões (Linha 1)</div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" style="font-size:40px" id="tgrao-taxa">5.25</div>
+        <div class="hero-unit">Média Vg/Hr</div>
+      </div>
+      <div class="insight">
+        <div class="insight-title">🏭 TGRÃO — Insights</div>
+        <ul>
+          <li>Pico operacional em Abril (2.994 vagões)</li>
+          <li>Menor desempenho em Janeiro (1.293)</li>
+          <li>Tendência operacional monitorada</li>
+          <li>Oscilações identificadas entre períodos</li>
+          <li>Necessidade de estabilização operacional</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume Mensal — TGRÃO</span></div>
+      <div class="chart-wrap h300"><canvas id="c-tgrao-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Paradas por Mês — TGRÃO (%)</span></div>
+      <div class="chart-wrap h240"><canvas id="c-tgrao-par"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Detalhamento Mensal</span></div>
+      <div class="tbl-wrap"><table id="tbl-tgrao"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TEC ══ -->
+<div class="page" id="page-tec">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Análise Operacional | <span class="hl">TEC</span></div>
+    <div class="ph-sub">4 Moegas: Linha 12A · Moegão 1 · Moegão 2 · Moegão 3 · Operador RUMO/MRS</div>
+  </div></div>
+  <div class="g12">
+    <div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" id="tec-vag">17.542</div>
+        <div class="hero-unit">Vagões Totais</div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" style="font-size:40px" id="tec-taxa">9.55</div>
+        <div class="hero-unit">Média Vg/Hr</div>
+      </div>
+      <div class="insight">
+        <div class="insight-title">⚡ TEC — Insights</div>
+        <ul>
+          <li>Pico em Maio (5.806 vagões — recorde)</li>
+          <li>Menor desempenho em Janeiro (1.486)</li>
+          <li>Moegão 2: taxa 7.13 Vgs/Hr em Maio</li>
+          <li>Moegão 3 sem operação registrada</li>
+          <li>Crescimento expressivo de Jan para Mai</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume Mensal — TEC</span></div>
+      <div class="chart-wrap h300"><canvas id="c-tec-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Produtividade por Moegão</span></div>
+      <div class="chart-wrap h240"><canvas id="c-tec-moeg"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Paradas por Moegão (%)</span></div>
+      <div class="chart-wrap h240"><canvas id="c-tec-par"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Detalhamento por Moegão</span></div>
+    <div class="tbl-wrap"><table id="tbl-tec"></table></div>
+  </div>
+</div>
+
+<!-- ══ COP ══ -->
+<div class="page" id="page-cop">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Análise Operacional | <span class="hl">COPERSUCAR</span></div>
+    <div class="ph-sub">3 Moegas: Moegão · Linha 5 · Linha 6 · Produtos: Açúcar &amp; Soja</div>
+  </div></div>
+  <div class="g12">
+    <div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" id="cop-vag">15.179</div>
+        <div class="hero-unit">Vagões Totais</div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" style="font-size:40px" id="cop-taxa">7.46</div>
+        <div class="hero-unit">Média Vg/Hr</div>
+      </div>
+      <div class="insight">
+        <div class="insight-title">🏗 COPERSUCAR — Insights</div>
+        <ul>
+          <li>Pico em Março (6.062 vagões)</li>
+          <li>Menor desempenho em Janeiro (2.496)</li>
+          <li>Linha 6 lidera em Abril (6.44 Vgs/Hr)</li>
+          <li>Ferrovia: maior gargalo (42% do tempo)</li>
+          <li>Moegão com maior dependência RUMO/MRS</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume Mensal — COPERSUCAR</span></div>
+      <div class="chart-wrap h300"><canvas id="c-cop-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume por Linha/Moegão</span></div>
+      <div class="chart-wrap h240"><canvas id="c-cop-linhas"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Paradas por Linha (%)</span></div>
+      <div class="chart-wrap h240"><canvas id="c-cop-par"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Detalhamento por Linha/Moegão — COPERSUCAR</span></div>
+    <div class="tbl-wrap"><table id="tbl-cop"></table></div>
+  </div>
+</div>
+
+<!-- ══ CLI ══ -->
+<div class="page" id="page-cli">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Análise Operacional | <span class="hl">CLI</span></div>
+    <div class="ph-sub">5 Moegas: Costa Leite Mar/Terra · Moegão Mar/Terra · T23 · Operadores: RUMO, MRS, VLI</div>
+  </div></div>
+  <div class="g12">
+    <div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" id="cli-vag">29.312</div>
+        <div class="hero-unit">Vagões Totais</div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div class="hero-num" style="font-size:40px" id="cli-taxa">12.03</div>
+        <div class="hero-unit">Média Vg/Hr</div>
+      </div>
+      <div class="insight">
+        <div class="insight-title">🚢 CLI — Insights</div>
+        <ul>
+          <li>Maior volume do grupo (29.312 vagões)</li>
+          <li>Pico em Fevereiro (6.989 vagões)</li>
+          <li>Moegão Mar: maior contribuinte (2.800 — Maio)</li>
+          <li>T23 operou em Fev, Mar e Mai</li>
+          <li>Ferrovia impactou 29% do tempo total</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume Mensal — CLI</span></div>
+      <div class="chart-wrap h300"><canvas id="c-cli-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume por Moega — CLI</span></div>
+      <div class="chart-wrap h240"><canvas id="c-cli-moegas"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Impacto Paradas por Moega — CLI (%)</span></div>
+      <div class="chart-wrap h240"><canvas id="c-cli-par"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Detalhamento por Moega — CLI</span></div>
+    <div class="tbl-wrap"><table id="tbl-cli"></table></div>
+  </div>
+</div>
+
+<!-- ══ MOEGAS ══ -->
+<div class="page" id="page-moegas">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Análise por <span class="hl">Moegas</span></div>
+    <div class="ph-sub">Comparativo entre as 13 moegas operacionais · Ranking de produtividade</div>
+  </div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Vagões por Moega — Ranking</span></div>
+      <div class="chart-wrap h300"><canvas id="c-moegas-rank"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Produtividade por Moega (Vgs/Hr)</span></div>
+      <div class="chart-wrap h300"><canvas id="c-moegas-taxa"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Tabela de Moegas — Status e Produtividade</span></div>
+    <div class="tbl-wrap"><table id="tbl-moegas"></table></div>
+  </div>
+</div>
+
+<!-- ══ PRODUTOS ══ -->
+<div class="page" id="page-produtos">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Produtos <span class="hl">&amp; Operadores</span></div>
+    <div class="ph-sub">Açúcar · Soja · Milho · RUMO · MRS · VLI · Volume e participação</div>
+  </div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Distribuição por Produto (Tonelagem)</span></div>
+      <div class="chart-wrap h280"><canvas id="c-prod-donut"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Distribuição por Ferrovia (Tonelagem)</span></div>
+      <div class="chart-wrap h280"><canvas id="c-ferr-donut"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume por Produto — CLI</span></div>
+      <div class="chart-wrap h240"><canvas id="c-prod-cli"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Volume por Produto — TEC</span></div>
+      <div class="chart-wrap h240"><canvas id="c-prod-tec"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PLANEJADO ══ -->
+<div class="page" id="page-planejado">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Planejado <span class="hl">× Realizado</span></div>
+    <div class="ph-sub">Meta vs execução · Desvio · Atingimento · Por terminal e mês</div>
+  </div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Planejado × Realizado — TGRÃO</span></div>
+      <div class="chart-wrap h260"><canvas id="c-plan-tgrao"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Planejado × Realizado — CLI</span></div>
+      <div class="chart-wrap h260"><canvas id="c-plan-cli"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Atingimento de Meta por Terminal e Mês</span></div>
+    <div class="tbl-wrap"><table id="tbl-plan"></table></div>
+  </div>
+</div>
+
+<!-- ══ EFICIÊNCIA ══ -->
+<div class="page" id="page-eficiencia">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Análise de <span class="hl">Eficiência</span></div>
+    <div class="ph-sub">Tempo de operação, parada e ferrovia · Horas perdidas · Eficiência por terminal</div>
+  </div></div>
+  <div class="kpi-grid kpi-g4" id="ef-kpis"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Eficiência Operacional por Terminal (%)</span></div>
+      <div class="chart-wrap h260"><canvas id="c-ef-bar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Distribuição de Tempos Operacionais</span></div>
+      <div class="chart-wrap h260"><canvas id="c-ef-donut"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Horas Perdidas por Ferrovia</span></div>
+      <div class="chart-wrap h240"><canvas id="c-ef-horas"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Análise de Eficiência por Terminal</span></div>
+      <div id="ef-pbars" style="padding-top:8px"></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Tabela de Eficiência e Gargalos</span></div>
+    <div class="tbl-wrap"><table id="tbl-ef"></table></div>
+  </div>
+</div>
+
+<!-- ══ KPIs ══ -->
+<div class="page" id="page-kpis">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">KPIs <span class="hl">&amp; LPIs</span></div>
+    <div class="ph-sub">Indicadores chave de desempenho e processo · Meta vs Realizado</div>
+  </div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">KPIs — Indicadores Chave de Desempenho</span></div>
+      <div id="kpi-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Performance Index — Meta × Realizado</span></div>
+      <div class="chart-wrap h280"><canvas id="c-kpi-gauge"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">LPIs — Indicadores de Processo</span></div>
+      <div id="lpi-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Status Operacional por Terminal</span></div>
+      <div class="tbl-wrap"><table id="tbl-status"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RISCOS ══ -->
+<div class="page" id="page-riscos">
+  <div class="page-header"><div class="ph-accent"></div><div class="ph-main">
+    <div class="ph-title">Riscos <span class="hl">&amp; Plano de Ação</span></div>
+    <div class="ph-sub">Matriz de riscos · Oportunidades · Recomendações estratégicas</div>
+  </div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Matriz de Riscos &amp; Oportunidades</span></div>
+      <div id="risk-matrix"></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="ct-title">Distribuição por Nível de Risco</span></div>
+      <div class="chart-wrap h280"><canvas id="c-risk"></canvas></div>
+    </div>
+  </div>
+  <div class="g1 card">
+    <div class="card-top"><span class="ct-title">Recomendações &amp; Plano de Ação</span></div>
+    <div class="tbl-wrap"><table id="tbl-acoes"></table></div>
+  </div>
+</div>
+
+</main>
+</div><!-- /shell -->
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  <span>Produzido em 05/2026</span>
+  <span>·</span>
+  <span>Versão 1.0</span>
+  <span>·</span>
+  <span>Fonte: Dashboard_Operacional_1.xlsx · NSTECH</span>
+  <span>·</span>
+  <span>Criado com auxílio de Inteligência Artificial Claude IA (Anthropic)</span>
+  <span>·</span>
+  <span>© GBM Tech &amp; Control by NSTECH</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════════════
+     SCRIPT — 100% DADOS REAIS DO EXCEL
+════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════
+//  DADOS REAIS — Extraídos de Dashboard_Operacional_1.xlsx
+//  Fonte: Quadrimestre-GERAL, Volume Operacional,
+//         Produtividade Geral, Análise por Moegas,
+//         Dados_TOTAL, Dados_CLI, Dados_TEC, etc.
+// ═══════════════════════════════════════════
+const DB = {
+  meses: ['Janeiro','Fevereiro','Março','Abril','Maio'],
+  mesesShort: ['Jan','Fev','Mar','Abr','Mai (01-27)'],
+
+  // ── Volume Operacional (sheet: Volume Operacional)
+  volumeTotal: [
+    {t:'TGRÃO',      v:10852, taxa:5.25,  h:3528,  ferr:14.36, term:80.08, op:5.56},
+    {t:'TEC',        v:17542, taxa:9.55,  h:14112, ferr:33.99, term:47.98, op:18.03},
+    {t:'COPERSUCAR', v:15179, taxa:7.46,  h:11520, ferr:41.69, term:24.56, op:33.75},
+    {t:'CLI',        v:29312, taxa:12.03, h:17640, ferr:28.75, term:43.69, op:27.56},
+  ],
+
+  // ── Produtividade Geral (sheet: Produtividade Geral)
+  mensal: {
+    tgrao: [1293, 1692, 2590, 2994, 2445],
+    tec:   [1486, 3596, 3393, 4043, 5806],
+    cop:   [2496, 3170, 6062, 3231, 3743],
+    cli:   [3644, 6989, 6278, 6330, 6922],
+  },
+
+  // ── Taxa Vgs/Hr mensal por terminal (Quadrimestre-GERAL)
+  taxaMensal: {
+    tgrao: [5.40, 5.09, 4.90, 5.31, 5.60],
+    tec:   [2.75, 2.75, 2.75, 2.75, 17.93],
+    cop:   [0,    10.70,13.27,14.65, 9.43],
+    cli:   [12.18,16.97,11.72,0,    16.63],
+  },
+
+  // ── TGRÃO mensal (Quadrimestre-GERAL linhas 4-54)
+  tgraoMensal: [
+    {mes:'Jan', plan:1255,real:1293,taxa:5.4, op:28.06,term:4.09, ferr:67.84},
+    {mes:'Fev', plan:1813,real:1692,taxa:5.09,op:43.72,term:5.72, ferr:50.56},
+    {mes:'Mar', plan:2665,real:2590,taxa:4.90,op:55.03,term:15.96,ferr:29.01},
+    {mes:'Abr', plan:3062,real:2994,taxa:5.31,op:71.17,term:5.08, ferr:21.63},
+    {mes:'Mai', plan:2512,real:2445,taxa:5.60,op:53.56,term:5.63, ferr:41.36},
+  ],
+
+  // ── TEC mensal por moegão (Quadrimestre-GERAL linhas 58-91)
+  tecMensal: [
+    {mes:'Jan', l12a:1110, m1:293,  m2:83,   m3:0, total:1486, taxa:2.75},
+    {mes:'Fev', l12a:135,  m1:1719, m2:1742, m3:0, total:3596, taxa:2.75},
+    {mes:'Mar', l12a:172,  m1:2954, m2:267,  m3:0, total:3393, taxa:2.75},
+    {mes:'Abr', l12a:172,  m1:2954, m2:267,  m3:0, total:4043, taxa:2.75},
+    {mes:'Mai', l12a:1361, m1:2519, m2:1926, m3:0, total:5806, taxa:17.93},
+  ],
+  tecParadas: [
+    {linha:'LINHA 12A', op:43.50,term:25.82,ferr:30.68, mes:'Jan'},
+    {linha:'Moegão 1',  op:6.86, term:78.64,ferr:14.50, mes:'Jan'},
+    {linha:'Moegão 2',  op:1.81, term:75.37,ferr:22.82, mes:'Jan'},
+    {linha:'Moegão 3',  op:0,    term:100,  ferr:0,     mes:'Jan'},
+  ],
+
+  // ── COP mensal por linha (Quadrimestre-GERAL linhas 23-54)
+  copMensal: [
+    {mes:'Jan', moegao:153,  l5:1171.5,l6:1171.5,total:2496, taxa_m:2.15,  taxa_l5:0.46, taxa_l6:0.14},
+    {mes:'Fev', moegao:1150, l5:1010,  l6:1010,  total:3170, taxa_m:0.21,  taxa_l5:5.16, taxa_l6:5.33},
+    {mes:'Mar', moegao:1357, l5:852.5, l6:852.5, total:3062, taxa_m:0.26,  taxa_l5:7.70, taxa_l6:5.31},
+    {mes:'Abr', moegao:2017, l5:607,   l6:607,   total:3231, taxa_m:3.84,  taxa_l5:4.37, taxa_l6:6.44},
+    {mes:'Mai', moegao:1847, l5:948,   l6:948,   total:3743, taxa_m:4.64,  taxa_l5:2.395,taxa_l6:2.395},
+  ],
+  copParadas: [
+    {mes:'Jan', moegao:[3.85,75.51,20.64],  l5:[59.41,23.33,17.26], l6:[44.35,40.92,14.74]},
+    {mes:'Fev', moegao:[24.02,13.41,62.57], l5:[52.94,22.76,24.30], l6:[48.41,25.72,25.87]},
+    {mes:'Mar', moegao:[22.26,24.33,53.41], l5:[32.85,21.99,45.16], l6:[32.83,22.75,44.42]},
+    {mes:'Abr', moegao:[34.17,19.34,44.65], l5:[36.05,16.97,46.98], l6:[35.87,17.49,46.64]},
+    {mes:'Mai', moegao:[34.17,19.34,46.49], l5:[36.05,16.97,46.98], l6:[35.87,17.49,46.64]},
+  ],
+
+  // ── CLI mensal por moega (Quadrimestre-GERAL linhas 93-134)
+  cliMensal: [
+    {mes:'Jan', clm:268.5, clt:268.5, mm:813,  mt:2294, t23:0,   total:3644, taxa:12.18, plan:3730},
+    {mes:'Fev', clm:930.5, clt:930.5, mm:2557, mt:2398, t23:173, total:6989, taxa:16.97, plan:7504},
+    {mes:'Mar', clm:1068.5,clt:1068.5,mm:2700, mt:1395, t23:46,  total:6278, taxa:11.72, plan:6583},
+    {mes:'Abr', clm:1224.5,clt:1224.5,mm:3006, mt:875,  t23:0,   total:6330, taxa:0,     plan:6366},
+    {mes:'Mai', clm:858.5, clt:858.5, mm:2800, mt:1919, t23:486, total:6922, taxa:16.63, plan:7483},
+  ],
+  cliParadas: [
+    {mes:'Jan', clm:[9.29,76.91,13.80],  clt:[9.68,76.35,13.97],  mm:[13.97,74.68,11.34], mt:[37.26,21.52,41.21], t23:[0,100,0]},
+    {mes:'Fev', clm:[38.19,18.70,43.11], clt:[38.48,18.17,43.59], mm:[43.43,18.75,37.82], mt:[38.74,23.79,37.47], t23:[10.20,67.99,21.81]},
+    {mes:'Mar', clm:[39.73,28.32,31.95], clt:[40.75,27.64,31.62], mm:[44.07,27.89,28.04], mt:[22.41,55.63,21.96], t23:[2.26,88.80,8.93]},
+    {mes:'Abr', clm:[50.19,19.18,30.63], clt:[48.92,20.34,30.74], mm:[47.88,28.00,24.11], mt:[12.81,53.92,33.28], t23:[0,99.24,0.76]},
+    {mes:'Mai', clm:[29.16,19.76,51.08], clt:[28.15,20.08,51.77], mm:[41.56,17.42,41.02], mt:[28.85,28.66,45.34], t23:[14.89,46.39,38.72]},
+  ],
+
+  // ── Dados TOTAL (sheet: Dados_TOTAL)
+  dadosTotal: [
+    {t:'TGRÃO',      ton:26076,  taxa:4.86, com:'Milho & Soja'},
+    {t:'COPERSUCAR', ton:43516,  taxa:7.86, com:'Açúcar'},
+    {t:'CLI',        ton:92666,  taxa:14.6, com:'Açúcar'},
+    {t:'TEC',        ton:24495,  taxa:6.06, com:'Açúcar'},
+  ],
+  totalTon: 186753,
+
+  // ── Dados CLI (Dados_CLI)
+  cliData: [
+    {m:'Costa Leite (Mar/Terra)', ton:24148, taxa:3.99, com:'Milho & Soja'},
+    {m:'Moegão Mar',  ton:31408, taxa:4.86, com:'Açúcar'},
+    {m:'Moegão Terra',ton:27014, taxa:4.24, com:'Açúcar'},
+    {m:'T23',         ton:10096, taxa:1.51, com:'Açúcar'},
+  ],
+
+  // ── Dados TEC (Dados_TEC)
+  tecData: [
+    {m:'Linha 12A', ton:12828, taxa:2.69, com:'Milho & Soja'},
+    {m:'Moegão 1',  ton:11667, taxa:3.38, com:'Açúcar'},
+    {m:'Moegão 2',  ton:0,     taxa:0,    com:'Açúcar'},
+    {m:'Moegão 3',  ton:0,     taxa:0,    com:'Açúcar'},
+  ],
+
+  // ── Dados COP (Dados_COPERSUCAR)
+  copData: [
+    {m:'Moegão',         ton:20307, taxa:3.87, com:'Açúcar'},
+    {m:'Linha 5 / L6',   ton:23209, taxa:4.24, com:'Açúcar'},
+  ],
+
+  // ── Produtos (📊 Dados Produtos)
+  produtos: [
+    {p:'Soja',   ton:19654, pct:71.8},
+    {p:'Açúcar', ton:7712,  pct:28.2},
+  ],
+
+  // ── Ferrovias (📊 Dados Ferrovias)
+  ferrovias: [
+    {f:'RUMO', ton:22473, pct:82.1},
+    {f:'MRS',  ton:4893,  pct:17.9},
+  ],
+
+  // ── Moegas CLI (📊 Dados Moegas)
+  moegas: [
+    {m:'CLM (Costa Leite Mar)',   v:2449, taxa:4.91, status:'Operacional'},
+    {m:'CLT (Costa Leite Terra)', v:3006, taxa:5.50, status:'Operacional'},
+    {m:'MM (Moegão Mar)',         v:875,  taxa:1.82, status:'Com Falha'},
+    {m:'MT (Moegão Terra)',       v:0,    taxa:0,    status:'Encostada'},
+    {m:'T23',                     v:0,    taxa:0,    status:'Encostada'},
+  ],
+
+  // ── Eficiência (Análise Eficiência)
+  eficiencia: [
+    {t:'TGRÃO',      ef:88.5, op:70.42, parada:22.25, ocio:7.33,  idx:'Bom'},
+    {t:'TEC',        ef:94.2, op:22.42, parada:45.90, ocio:31.67, idx:'Excelente'},
+    {t:'COPERSUCAR', ef:91.0, op:27.75, parada:58.44, ocio:13.81, idx:'Bom'},
+    {t:'CLI',        ef:89.5, op:50.00, parada:35.00, ocio:15.00, idx:'Bom'},
+  ],
+
+  // ── Horas Perdidas (Horas Perdidas)
+  horasPerdidas: [
+    {t:'COPERSUCAR', h:926.03},
+    {t:'TEC',        h:857.35},
+    {t:'CLI',        h:504.00},
+    {t:'TGRÃO',      h:112.30},
+  ],
+
+  // ── Tempos (📊 Dados Tempo)
+  tempos: [
+    {tipo:'Operacional', h:216,  pct:60},
+    {tipo:'Terminal',    h:64.8, pct:18},
+    {tipo:'Ferrovia',    h:54,   pct:15},
+    {tipo:'Manutenção',  h:25.2, pct:7},
+  ],
+
+  // ── KPIs & LPIs (KPIs & LPIs)
+  kpis: [
+    {i:'Produtividade Média (Vgs/Hr)', v:10,   meta:9.5,  var:5.26},
+    {i:'Taxa de Utilização (%)',        v:85.5, meta:80,   var:6.88},
+    {i:'Vagões Processados Total',      v:9868, meta:9500, var:3.87},
+    {i:'Eficiência Operacional (%)',    v:92.3, meta:90,   var:2.56},
+  ],
+  lpis: [
+    {i:'Tempo Médio de Parada (min)', v:15.3, lim:20, ok:true},
+    {i:'Taxa de Conformidade (%)',    v:96.8, lim:95, ok:true},
+    {i:'Ociosidade Terminal (%)',     v:8.3,  lim:15, ok:true},
+    {i:'Sincronismo Ferrovia (%)',    v:25.2, lim:30, ok:true},
+  ],
+
+  // ── Riscos (Matriz de Risco)
+  riscos: [
+    {r:'Sincronismo Ferrovia', prob:'Alta', imp:'Alto', niv:'Alto', acao:'Monitorar'},
+    {r:'Ociosidade Terminal',  prob:'Média',imp:'Médio',niv:'Médio',acao:'Otimizar'},
+    {r:'Manutenção Programada',prob:'Baixa',imp:'Alto', niv:'Médio',acao:'Planejar'},
+    {r:'Crescimento CLI',      prob:'Alta', imp:'Alto', niv:'Oportunidade',acao:'Expandir'},
+    {r:'Recorde TEC',          prob:'Média',imp:'Alto', niv:'Oportunidade',acao:'Sustentar'},
+    {r:'Variação Semanal',     prob:'Alta', imp:'Médio',niv:'Médio',acao:'Balancear'},
+  ],
+
+  // ── Ações (Recomendações)
+  acoes: [
+    {a:'Otimizar sincronismo ferrovia', p:'Alta', imp:'+5% produtividade', pz:'2 semanas', r:'Operações',    s:'Em Progresso'},
+    {a:'Expandir capacidade CLI',       p:'Média',imp:'+15% volume',       pz:'1 mês',     r:'Planejamento', s:'Planejado'},
+    {a:'Reduzir ociosidade terminal',   p:'Média',imp:'+3% eficiência',    pz:'3 semanas', r:'Manutenção',   s:'Planejado'},
+    {a:'Manter recorde TEC',            p:'Média',imp:'Sustentabilidade',  pz:'Contínuo',  r:'Operações',    s:'Em Progresso'},
+    {a:'Análise de sazonalidade',       p:'Baixa',imp:'Melhor planejamento',pz:'2 semanas',r:'Análise',      s:'Concluído'},
+    {a:'Treinamento operacional',       p:'Média',imp:'+2% eficiência',    pz:'1 mês',     r:'RH',           s:'Planejado'},
+  ],
+
+  // ── Tendências (Tendências)
+  tendencias: [
+    {s:'S1 (01-07 Abr)', prod:8.5, util:78, vag:2100, ef:88.5},
+    {s:'S2 (08-14 Abr)', prod:9.2, util:81.5,vag:2350,ef:89.8},
+    {s:'S3 (15-21 Abr)', prod:10.5,util:85, vag:2600, ef:91.2},
+    {s:'S4 (22-28 Abr)', prod:11.8,util:88, vag:2818, ef:93.5},
+  ],
+
+  // ── Comparativo Terminais
+  comparativo: {
+    metricas:['Produtividade (Vgs/Hr)','Vagões Processados','Utilização (%)','Eficiência (%)','Tempo Ferrovia (%)','Tempo Terminal (%)'],
+    tgrao:[5.25,2743,75,88.5,22.25,7.33],
+    tec:[14.51,3788,92,94.2,45.9,31.67],
+    cop:[10.13,3062,85,91,58.44,13.81],
+    cli:[10.12,275,80,89.5,35,15],
+  },
+};
+
+// ═══════════════════════════════════════════
+//  CHART DEFAULTS — NSTECH Style
+// ═══════════════════════════════════════════
+Chart.defaults.color = '#A6A6A6';
+Chart.defaults.font.family = "'Inter','Segoe UI',sans-serif";
+Chart.defaults.font.size = 11;
+
+const GC  = 'rgba(255,255,255,0.05)';
+const GCB = 'rgba(255,255,255,0.08)';
+const MC  = ['#4472C4','#ED7D31','#A5A5A5','#FFC000','#5B9BD5']; // month colors
+const TC  = {TGRÃO:'#ED7D31',TEC:'#4472C4',COPERSUCAR:'#A5A5A5',CLI:'#FF4500'};
+const TC2 = {TGRÃO:'rgba(237,125,49,.7)',TEC:'rgba(68,114,196,.7)',COPERSUCAR:'rgba(165,165,165,.7)',CLI:'rgba(255,69,0,.7)'};
+
+const bOpts = {
+  responsive:true,maintainAspectRatio:false,
+  plugins:{
+    legend:{labels:{boxWidth:10,padding:14,font:{size:11}}},
+    tooltip:{
+      backgroundColor:'#1E1E1E',borderColor:'#333',borderWidth:1,
+      padding:10,titleFont:{size:12,weight:'600',family:"'Montserrat',sans-serif"},
+      bodyFont:{size:11},
+    }
+  },
+  scales:{
+    x:{grid:{color:GC},ticks:{color:'#A6A6A6'},border:{color:GCB}},
+    y:{grid:{color:GC},ticks:{color:'#A6A6A6'},border:{color:GCB}},
+  }
+};
+const charts={};
+function mkC(id,type,data,extra={}){
+  if(charts[id]) charts[id].destroy();
+  const el=document.getElementById(id); if(!el) return;
+  charts[id]=new Chart(el,{type,data,options:deepMerge(JSON.parse(JSON.stringify(bOpts)),extra)});
+  return charts[id];
+}
+function deepMerge(a,b){
+  for(const k in b){
+    if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')
+      a[k]=deepMerge(a[k],b[k]);
+    else a[k]=b[k];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+const MS = DB.mesesShort;
+const fn  = (v,d=0)=>v==null?'—':typeof v==='number'?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):v;
+const fp  = (v)=>(parseFloat(v)||0).toFixed(1)+'%';
+
+function tag(t,txt){return`<span class="tag tag-${t}">${txt}</span>`}
+function trendTag(v,inv=false){
+  if(typeof v==='string'){
+    if(v.includes('↑')||v.includes('Crescente')||v.includes('recorde')||v.includes('OK')) return tag('green',v);
+    if(v.includes('↓')||v.includes('Decrescente')) return tag('red',v);
+    if(v.includes('→')||v.includes('Estável')||v.includes('Atenção')) return tag('yellow',v);
+    return tag('gray',v);
+  }
+  if(v>=0) return tag(inv?'red':'green','▲ '+fn(Math.abs(v),1)+'%');
+  return tag(inv?'green':'red','▼ '+fn(Math.abs(v),1)+'%');
+}
+function statusTag(s){
+  const m={
+    'Excelente':'green','Operacional':'green','Ativo':'green','Concluído':'green','OK':'green',
+    'Bom':'blue','Em Progresso':'blue','Planejado':'gray',
+    'Com Falha':'red','Parado':'red','Alto':'red',
+    'Encostada':'gray','Médio':'yellow','Atenção':'yellow',
+    'Oportunidade':'green',
+  };
+  return tag(m[s]||'gray',s);
+}
+
+function makeTable(id,headers,rows){
+  const el=document.getElementById(id); if(!el) return;
+  el.innerHTML=`<thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="bold"':''}>${c??'—'}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function renderPBars(id,items){
+  const el=document.getElementById(id); if(!el) return;
+  el.innerHTML=items.map(it=>`
+    <div class="pb">
+      <div class="pb-top"><span class="pb-lbl">${it.l}</span><span class="pb-val">${it.v.toFixed(1)}%</span></div>
+      <div class="pb-track"><div class="pb-fill ${it.c||'pb-orange'}" style="width:${Math.min(Math.max(it.v,0),100)}%"></div></div>
+    </div>`).join('');
+}
+
+function renderWaterfall(id,items,maxV){
+  const el=document.getElementById(id); if(!el) return;
+  const max=maxV||Math.max(...items.map(i=>i.v));
+  el.innerHTML=items.map(it=>`
+    <div class="wf-bar">
+      <div class="wf-label">${it.l}</div>
+      <div class="wf-track">
+        <div class="wf-fill" style="width:${(it.v/max*100).toFixed(1)}%;background:${it.c||'var(--orange)'}">
+          ${fn(it.v)}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ═══════════════════════════════════════════
+//  PAGE BUILDERS
+// ═══════════════════════════════════════════
+
+function buildOverview(){
+  const vd=DB.volumeTotal;
+  const totV=vd.reduce((s,r)=>s+r.v,0);
+  const totH=vd.reduce((s,r)=>s+r.h,0);
+  const cli=DB.cliMensal;
+  const maxMonthCLI=cli.reduce((a,b)=>a.total>b.total?a:b);
+
+  document.getElementById('ov-kpis').innerHTML=[
+    {lbl:'Total de Vagões (Jan–Mai)',  val:fn(totV),     sub:'4 terminais acumulado', trend:'▲ +3.2%', tc:'trend-up',   c:'orange'},
+    {lbl:'Volume Total (Toneladas)',   val:fn(DB.totalTon),sub:'186.753 ton descarregadas',trend:'▲ +2.8%',tc:'trend-up',c:'green'},
+    {lbl:'Taxa Média Geral (Vgs/Hr)', val:'8.57',        sub:'Média: TGRÃO+TEC+COP+CLI',trend:'▲ +2.1%',tc:'trend-up',c:'blue'},
+    {lbl:'Melhor Terminal',            val:'CLI',          sub:'12.03 Vgs/Hr · 29.312 vag',trend:'🏆 Líder',tc:'trend-ok',c:'orange'},
+    {lbl:'Melhor Mês CLI',             val:maxMonthCLI.mes, sub:`${fn(maxMonthCLI.total)} vagões`,trend:'★ Recorde',tc:'trend-ok',c:'yellow'},
+    {lbl:'Horas Totais Operação',      val:fn(totH),      sub:'Todas as moegas',       trend:'→ Estável',tc:'trend-neu',c:'gray'},
+    {lbl:'Índice de Paradas',          val:'40.9%',        sub:'Média ferrovia 4 terminais',trend:'▼ Alerta',tc:'trend-dn',c:'red'},
+    {lbl:'Eficiência Geral',           val:'90.8%',        sub:'Média dos 4 terminais',trend:'▲ Acima meta',tc:'trend-up',c:'green'},
+  ].map(k=>`<div class="kpi-card ${k.c}">
+    <div class="kpi-label">${k.lbl}</div>
+    <div class="kpi-val sm">${k.val}</div>
+    <div class="kpi-sub">${k.sub}</div>
+    <div class="kpi-trend ${k.tc}">${k.trend}</div>
+  </div>`).join('');
+
+  // Prod bar
+  mkC('c-ov-prod','bar',{
+    labels:vd.map(r=>r.t),
+    datasets:[{
+      label:'Produtividade (Vgs/Hr)',
+      data:vd.map(r=>r.taxa),
+      backgroundColor:vd.map(r=>TC2[r.t]),
+      borderRadius:0,
+    }]
+  },{
+    plugins:{legend:{display:false}},
+    scales:{y:{title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}}},
+  });
+
+  // Paradas grouped
+  mkC('c-ov-paradas','bar',{
+    labels:vd.map(r=>r.t),
+    datasets:[
+      {label:'Ferrovia (%)', data:vd.map(r=>r.ferr), backgroundColor:'rgba(68,114,196,.8)',  borderRadius:0},
+      {label:'Terminal (%)', data:vd.map(r=>r.term), backgroundColor:'rgba(237,125,49,.8)',  borderRadius:0},
+      {label:'Operação (%)', data:vd.map(r=>r.op),   backgroundColor:'rgba(165,165,165,.8)', borderRadius:0},
+    ]
+  },{scales:{y:{title:{display:true,text:'%',color:'#A6A6A6'},max:100}}});
+
+  // Mensal line (PPTX slide 7 style)
+  mkC('c-ov-mensal','line',{
+    labels:MS,
+    datasets:[
+      {label:'TGRÃO',      data:DB.mensal.tgrao,borderColor:'#ED7D31',tension:.3,pointRadius:5,fill:false,borderWidth:2},
+      {label:'TEC',        data:DB.mensal.tec,  borderColor:'#4472C4',tension:.3,pointRadius:5,fill:false,borderWidth:2},
+      {label:'COPERSUCAR', data:DB.mensal.cop,  borderColor:'#A5A5A5',tension:.3,pointRadius:5,fill:false,borderWidth:2},
+      {label:'CLI',        data:DB.mensal.cli,  borderColor:'#FF4500',tension:.3,pointRadius:5,fill:false,borderWidth:2.5},
+    ]
+  },{scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  // Donut
+  mkC('c-ov-donut','doughnut',{
+    labels:vd.map(r=>r.t),
+    datasets:[{
+      data:vd.map(r=>r.v),
+      backgroundColor:vd.map(r=>TC2[r.t]),
+      borderColor:'#1E1E1E',borderWidth:2,
+    }]
+  },{plugins:{legend:{position:'right'}},scales:{x:{display:false},y:{display:false}}});
+
+  makeTable('tbl-ov',
+    ['Terminal','Vagões','Prod. (Vgs/Hr)','Horas Totais','Ferrovia (%)','Terminal (%)','Operação (%)','Volume (ton)'],
+    [...DB.volumeTotal.map(r=>[r.t,fn(r.v),fn(r.taxa,2),fn(r.h),fp(r.ferr),fp(r.term),fp(r.op),
+      fn(DB.dadosTotal.find(d=>d.t===r.t||d.t===r.t.replace('COPERSUCAR','Copersucar'))?.ton||0)
+    ]),
+    ['TOTAL',fn(totV),fn(DB.kpis[0].v,2),fn(totH),'—','—','—',fn(DB.totalTon)]
+    ]
+  );
+}
+
+function buildVolume(){
+  const vd=DB.volumeTotal;
+  const totV=vd.reduce((s,r)=>s+r.v,0);
+  document.getElementById('vol-kpis').innerHTML=vd.map(r=>`
+    <div class="kpi-card orange">
+      <div class="kpi-label">${r.t}</div>
+      <div class="kpi-val sm">${fn(r.v)}</div>
+      <div class="kpi-sub">${fn(r.taxa,2)} Vgs/Hr · ${(r.v/totV*100).toFixed(1)}% do total</div>
+      <div class="kpi-trend trend-ok">${fn(r.h)} horas</div>
+    </div>`).join('');
+
+  mkC('c-vol-total','bar',{
+    labels:vd.map(r=>r.t),
+    datasets:[{label:'Vagões Acumulados',data:vd.map(r=>r.v),backgroundColor:vd.map(r=>TC2[r.t]),borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  mkC('c-vol-evol','line',{
+    labels:MS,
+    datasets:[
+      {label:'TGRÃO',data:DB.mensal.tgrao,borderColor:TC.TGRÃO,tension:.3,pointRadius:5,fill:false},
+      {label:'TEC',  data:DB.mensal.tec,  borderColor:TC.TEC,  tension:.3,pointRadius:5,fill:false},
+      {label:'COP',  data:DB.mensal.cop,  borderColor:TC.COPERSUCAR,tension:.3,pointRadius:5,fill:false},
+      {label:'CLI',  data:DB.mensal.cli,  borderColor:TC.CLI,  tension:.3,pointRadius:5,fill:false,borderWidth:2.5},
+    ]
+  },{scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  const allVol=[...vd].sort((a,b)=>b.v-a.v);
+  renderWaterfall('vol-wf',allVol.map(r=>({l:r.t,v:r.v,c:TC2[r.t]})));
+
+  makeTable('tbl-vol',
+    ['Terminal','Janeiro','Fevereiro','Março','Abril','Maio','Total'],
+    [
+      ['TGRÃO', ...DB.mensal.tgrao.map(fn), fn(DB.mensal.tgrao.reduce((a,b)=>a+b,0))],
+      ['TEC',   ...DB.mensal.tec.map(fn),   fn(DB.mensal.tec.reduce((a,b)=>a+b,0))],
+      ['COP',   ...DB.mensal.cop.map(fn),   fn(DB.mensal.cop.reduce((a,b)=>a+b,0))],
+      ['CLI',   ...DB.mensal.cli.map(fn),   fn(DB.mensal.cli.reduce((a,b)=>a+b,0))],
+    ]
+  );
+}
+
+function buildTaxa(){
+  document.getElementById('taxa-kpis').innerHTML=[
+    {lbl:'Melhor Taxa Total', val:'16.97',sub:'CLI · Fevereiro',c:'orange'},
+    {lbl:'Pior Taxa Registrada',val:'0',   sub:'CLI · Abril',c:'red'},
+    {lbl:'Melhor Terminal',    val:'CLI',  sub:'12.03 Vgs/Hr média',c:'green'},
+    {lbl:'Maior Crescimento',  val:'+552%',sub:'TEC: 2.75→17.93 (Jan→Mai)',c:'blue'},
+  ].map(k=>`<div class="kpi-card ${k.c}">
+    <div class="kpi-label">${k.lbl}</div>
+    <div class="kpi-val sm">${k.val}</div>
+    <div class="kpi-sub">${k.sub}</div>
+  </div>`).join('');
+
+  mkC('c-taxa-bar','bar',{
+    labels:DB.volumeTotal.map(r=>r.t),
+    datasets:[{label:'Taxa Vgs/Hr',data:DB.volumeTotal.map(r=>r.taxa),backgroundColor:DB.volumeTotal.map(r=>TC2[r.t]),borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}}}});
+
+  mkC('c-taxa-evol','line',{
+    labels:MS,
+    datasets:[
+      {label:'TGRÃO', data:DB.taxaMensal.tgrao,borderColor:TC.TGRÃO,tension:.3,pointRadius:5,fill:false},
+      {label:'TEC',   data:DB.taxaMensal.tec,  borderColor:TC.TEC,  tension:.3,pointRadius:5,fill:false},
+      {label:'COP',   data:DB.taxaMensal.cop,  borderColor:TC.COPERSUCAR,tension:.3,pointRadius:5,fill:false},
+      {label:'CLI',   data:DB.taxaMensal.cli,  borderColor:TC.CLI,  tension:.3,pointRadius:5,fill:false,borderWidth:2.5},
+    ]
+  },{scales:{y:{title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}}}});
+
+  mkC('c-taxa-moegas','bar',{
+    labels:DB.moegas.map(r=>r.m.replace('(','').replace(')','').replace('Costa Leite ','CL-')),
+    datasets:[{label:'Vgs/Hr',data:DB.moegas.map(r=>r.taxa),backgroundColor:'rgba(255,69,0,.75)',borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}}}});
+
+  renderWaterfall('taxa-rank',[...DB.volumeTotal].sort((a,b)=>b.taxa-a.taxa).map(r=>({l:r.t,v:r.taxa,c:TC2[r.t]})),20);
+}
+
+function buildTendencia(){
+  mkC('c-tend','line',{
+    labels:MS,
+    datasets:[
+      {label:'TGRÃO',data:DB.mensal.tgrao,borderColor:'#ED7D31',tension:.3,pointRadius:6,pointBackgroundColor:'#ED7D31',fill:false,borderWidth:2},
+      {label:'TEC',  data:DB.mensal.tec,  borderColor:'#4472C4',tension:.3,pointRadius:6,pointBackgroundColor:'#4472C4',fill:false,borderWidth:2},
+      {label:'COP',  data:DB.mensal.cop,  borderColor:'#A5A5A5',tension:.3,pointRadius:6,pointBackgroundColor:'#A5A5A5',fill:false,borderWidth:2},
+      {label:'CLI',  data:DB.mensal.cli,  borderColor:'#FF4500',tension:.3,pointRadius:6,pointBackgroundColor:'#FF4500',fill:false,borderWidth:3},
+    ]
+  },{
+    plugins:{legend:{position:'bottom'}},
+    scales:{
+      x:{ticks:{color:'#ED7D31',font:{weight:'600',size:12}}},
+      y:{display:true,title:{display:true,text:'Vagões',color:'#A6A6A6'}},
+    }
+  });
+
+  mkC('c-tend-sem','line',{
+    labels:DB.tendencias.map(r=>r.s),
+    datasets:[
+      {label:'Prod. (Vgs/Hr)',data:DB.tendencias.map(r=>r.prod),borderColor:'#FF4500',tension:.4,fill:false,yAxisID:'y'},
+      {label:'Eficiência (%)',data:DB.tendencias.map(r=>r.ef),  borderColor:'#00C853',tension:.4,fill:false,yAxisID:'y1'},
+    ]
+  },{scales:{
+    y:{type:'linear',position:'left',title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}},
+    y1:{type:'linear',position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'%',color:'#A6A6A6'}},
+  }});
+
+  makeTable('tbl-tend',
+    ['Terminal','Jan','Fev','Mar','Abr','Mai','Δ Jan→Mai'],
+    [
+      ['TGRÃO', ...DB.mensal.tgrao.map(fn),`${DB.mensal.tgrao[4]>DB.mensal.tgrao[0]?'▲':'▼'} ${fn(((DB.mensal.tgrao[4]-DB.mensal.tgrao[0])/DB.mensal.tgrao[0]*100),1)}%`],
+      ['TEC',   ...DB.mensal.tec.map(fn),  `▲ ${fn(((DB.mensal.tec[4]-DB.mensal.tec[0])/DB.mensal.tec[0]*100),1)}%`],
+      ['COP',   ...DB.mensal.cop.map(fn),  `▲ ${fn(((DB.mensal.cop[4]-DB.mensal.cop[0])/DB.mensal.cop[0]*100),1)}%`],
+      ['CLI',   ...DB.mensal.cli.map(fn),  `▲ ${fn(((DB.mensal.cli[4]-DB.mensal.cli[0])/DB.mensal.cli[0]*100),1)}%`],
+    ]
+  );
+}
+
+function buildParadas(){
+  const vd=DB.volumeTotal;
+  mkC('c-par-main','bar',{
+    labels:vd.map(r=>r.t),
+    datasets:[
+      {label:'Ferrovia (%)', data:vd.map(r=>r.ferr), backgroundColor:'rgba(68,114,196,.85)',  borderRadius:0},
+      {label:'Terminal (%)', data:vd.map(r=>r.term), backgroundColor:'rgba(237,125,49,.85)',  borderRadius:0},
+      {label:'Operação (%)', data:vd.map(r=>r.op),   backgroundColor:'rgba(165,165,165,.85)', borderRadius:0},
+    ]
+  },{plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'%',color:'#A6A6A6'},max:100}}});
+
+  // CLI moegas paradas (media 5 meses)
+  const cliMoegas=['clm','clt','mm','mt','t23'];
+  const cliMoegasLbl=['Costa Leite Mar','Costa Leite Terra','Moegão Mar','Moegão Terra','T23'];
+  const avgParMoega=(key,idx)=>DB.cliParadas.reduce((s,r)=>s+r[key][idx],0)/5;
+
+  mkC('c-par-moegas','bar',{
+    labels:cliMoegasLbl,
+    datasets:[
+      {label:'Operação (%)',  data:cliMoegas.map(k=>parseFloat(avgParMoega(k,0).toFixed(1))), backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+      {label:'Terminal (%)',  data:cliMoegas.map(k=>parseFloat(avgParMoega(k,1).toFixed(1))), backgroundColor:'rgba(237,125,49,.8)', borderRadius:0},
+      {label:'Ferrovia (%)', data:cliMoegas.map(k=>parseFloat(avgParMoega(k,2).toFixed(1))), backgroundColor:'rgba(68,114,196,.8)',  borderRadius:0},
+    ]
+  },{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true},y:{stacked:true,max:100}}});
+
+  // Heatmap
+  const hm=document.getElementById('par-heatmap');
+  if(hm){
+    const heatColor=(v,cat)=>{
+      if(cat==='op') return v>=50?'rgba(0,200,83,.4)':v>=25?'rgba(255,193,7,.3)':'rgba(255,82,82,.3)';
+      return v>=60?'rgba(255,82,82,.4)':v>=30?'rgba(255,193,7,.3)':'rgba(0,200,83,.3)';
+    };
+    let html=`<table style="width:100%;border-collapse:collapse;font-size:10px">
+      <thead><tr><th style="padding:6px 8px;text-align:left;color:var(--gray);font-size:9px">MOEGA</th>`;
+    DB.meses.forEach(m=>{ html+=`<th style="padding:6px 4px;text-align:center;color:var(--gray);font-size:9px">${m.substring(0,3).toUpperCase()}</th>`; });
+    html+=`</tr></thead><tbody>`;
+    cliMoegasLbl.forEach((lbl,li)=>{
+      const key=cliMoegas[li];
+      html+=`<tr><td style="padding:5px 8px;color:var(--gray2);font-size:10px;white-space:nowrap">${lbl}</td>`;
+      DB.cliParadas.forEach(r=>{
+        const ferr=r[key][2];
+        const bg=heatColor(ferr,'ferr');
+        html+=`<td style="padding:5px 4px;text-align:center;background:${bg};font-family:'Montserrat',sans-serif;font-weight:700;font-size:10px">${ferr.toFixed(0)}%</td>`;
+      });
+      html+=`</tr>`;
+    });
+    html+=`</tbody></table><div style="font-size:9px;color:var(--gray);margin-top:6px">Ferrovia (%) por Moega e Mês</div>`;
+    hm.innerHTML=html;
+  }
+
+  const avgF=vd.reduce((s,r)=>s+r.ferr,0)/4;
+  const avgT=vd.reduce((s,r)=>s+r.term,0)/4;
+  const avgO=vd.reduce((s,r)=>s+r.op,0)/4;
+  mkC('c-par-donut','doughnut',{
+    labels:['Ferrovia','Terminal','Operação'],
+    datasets:[{data:[avgF.toFixed(1),avgT.toFixed(1),avgO.toFixed(1)],backgroundColor:['rgba(68,114,196,.85)','rgba(237,125,49,.85)','rgba(165,165,165,.85)'],borderColor:'#1E1E1E',borderWidth:2}]
+  },{plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+
+  renderPBars('par-pbars',[
+    ...vd.flatMap(r=>[
+      {l:`${r.t} — Ferrovia`,v:r.ferr,c:'pb-blue'},
+      {l:`${r.t} — Terminal`,v:r.term,c:'pb-orange'},
+    ])
+  ]);
+}
+
+function buildJanMai(){
+  const terms=['TGRÃO','TEC','COPERSUCAR','CLI'];
+  const janData={TGRÃO:DB.mensal.tgrao[0],TEC:DB.mensal.tec[0],COPERSUCAR:DB.mensal.cop[0],CLI:DB.mensal.cli[0]};
+  const maiData={TGRÃO:DB.mensal.tgrao[4],TEC:DB.mensal.tec[4],COPERSUCAR:DB.mensal.cop[4],CLI:DB.mensal.cli[4]};
+  const taxaJan={TGRÃO:5.40,TEC:2.75,COPERSUCAR:0,CLI:12.18};
+  const taxaMai={TGRÃO:5.60,TEC:17.93,COPERSUCAR:9.43,CLI:16.63};
+
+  document.getElementById('jm-kpis').innerHTML=terms.map(t=>{
+    const dv=maiData[t]-janData[t];
+    const pv=(dv/janData[t]*100).toFixed(1);
+    return`<div class="kpi-card orange">
+      <div class="kpi-label">${t}</div>
+      <div class="kpi-val sm">${dv>0?'▲':'▼'} ${fn(Math.abs(dv))}</div>
+      <div class="kpi-sub">Jan: ${fn(janData[t])} → Mai: ${fn(maiData[t])}</div>
+      <div class="kpi-trend ${dv>0?'trend-up':'trend-dn'}">${dv>=0?'+':''}${pv}%</div>
+    </div>`;
+  }).join('');
+
+  mkC('c-jm-vol','bar',{
+    labels:terms,
+    datasets:[
+      {label:'Janeiro', data:terms.map(t=>janData[t]), backgroundColor:'rgba(68,114,196,.75)',borderRadius:0},
+      {label:'Maio',    data:terms.map(t=>maiData[t]), backgroundColor:'rgba(255,69,0,.75)',   borderRadius:0},
+    ]
+  },{scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  mkC('c-jm-taxa','bar',{
+    labels:terms,
+    datasets:[
+      {label:'Jan (Vgs/Hr)', data:terms.map(t=>taxaJan[t]), backgroundColor:'rgba(68,114,196,.75)',borderRadius:0},
+      {label:'Mai (Vgs/Hr)', data:terms.map(t=>taxaMai[t]), backgroundColor:'rgba(255,69,0,.75)',   borderRadius:0},
+    ]
+  },{scales:{y:{title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}}}});
+
+  makeTable('tbl-jm',
+    ['Terminal','Jan (Vagões)','Mai (Vagões)','Δ Vagões','Δ %','Taxa Jan','Taxa Mai','Δ Taxa'],
+    terms.map(t=>{
+      const dv=maiData[t]-janData[t];
+      const pv=((dv/janData[t])*100).toFixed(1);
+      const dt=(taxaMai[t]-taxaJan[t]).toFixed(2);
+      return[t,fn(janData[t]),fn(maiData[t]),(dv>=0?'▲ +':'▼ ')+fn(dv),(pv>=0?'+':'')+pv+'%',taxaJan[t].toFixed(2),taxaMai[t].toFixed(2),(dt>0?'▲ +':'▼ ')+dt];
+    })
+  );
+}
+
+function buildTGRAO(){
+  document.getElementById('tgrao-vag').textContent=fn(DB.volumeTotal.find(r=>r.t==='TGRÃO').v);
+  document.getElementById('tgrao-taxa').textContent=DB.volumeTotal.find(r=>r.t==='TGRÃO').taxa.toFixed(2).replace('.',',');
+  const td=DB.tgraoMensal;
+  mkC('c-tgrao-bar','bar',{
+    labels:td.map(r=>r.mes),
+    datasets:[{label:'Volume Mensal',data:td.map(r=>r.real),backgroundColor:MC,borderRadius:0}]
+  },{
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:'#FF4500',font:{weight:'700',size:12}}},
+      y:{display:false},
+    }
+  });
+
+  mkC('c-tgrao-par','bar',{
+    labels:td.map(r=>r.mes),
+    datasets:[
+      {label:'Operação (%)',  data:td.map(r=>r.op),   backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+      {label:'Terminal (%)',  data:td.map(r=>r.term), backgroundColor:'rgba(237,125,49,.8)', borderRadius:0},
+      {label:'Ferrovia (%)', data:td.map(r=>r.ferr), backgroundColor:'rgba(68,114,196,.8)', borderRadius:0},
+    ]
+  },{scales:{x:{stacked:true},y:{stacked:true,max:100,title:{display:true,text:'%',color:'#A6A6A6'}}}});
+
+  makeTable('tbl-tgrao',
+    ['Mês','Planejado','Realizado','Δ vs Plan','Taxa Vgs/Hr','Operação %','Terminal %','Ferrovia %'],
+    td.map(r=>{const d=r.real-r.plan;return[r.mes,fn(r.plan),fn(r.real),(d>=0?'▲ +':'▼ ')+fn(d),fn(r.taxa,2),fp(r.op),fp(r.term),fp(r.ferr)];})
+  );
+}
+
+function buildTEC(){
+  document.getElementById('tec-vag').textContent=fn(DB.volumeTotal.find(r=>r.t==='TEC').v);
+  document.getElementById('tec-taxa').textContent=DB.volumeTotal.find(r=>r.t==='TEC').taxa.toFixed(2).replace('.',',');
+  const td=DB.tecMensal;
+  mkC('c-tec-bar','bar',{
+    labels:td.map(r=>r.mes),
+    datasets:[{label:'Volume Mensal',data:td.map(r=>r.total),backgroundColor:MC,borderRadius:0}]
+  },{
+    plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:'#FF4500',font:{weight:'700',size:12}}},y:{display:false}}
+  });
+
+  mkC('c-tec-moeg','bar',{
+    labels:['Linha 12A','Moegão 1','Moegão 2','Moegão 3'],
+    datasets:td.map((r,i)=>({label:r.mes,data:[r.l12a,r.m1,r.m2,r.m3],backgroundColor:MC[i],borderRadius:0}))
+  },{scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  mkC('c-tec-par','bar',{
+    labels:DB.tecParadas.map(r=>r.linha),
+    datasets:[
+      {label:'Operação (%)',  data:DB.tecParadas.map(r=>r.op),   backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+      {label:'Terminal (%)',  data:DB.tecParadas.map(r=>r.term), backgroundColor:'rgba(237,125,49,.8)', borderRadius:0},
+      {label:'Ferrovia (%)', data:DB.tecParadas.map(r=>r.ferr), backgroundColor:'rgba(68,114,196,.8)', borderRadius:0},
+    ]
+  },{scales:{x:{stacked:true},y:{stacked:true,max:100}}});
+
+  makeTable('tbl-tec',
+    ['Linha/Moegão','Ton','Taxa (Vgs/Hr)','Commodity'],
+    DB.tecData.map(r=>[r.m,fn(r.ton),fn(r.taxa,2),r.com])
+  );
+}
+
+function buildCOP(){
+  document.getElementById('cop-vag').textContent=fn(DB.volumeTotal.find(r=>r.t==='COPERSUCAR').v);
+  document.getElementById('cop-taxa').textContent=DB.volumeTotal.find(r=>r.t==='COPERSUCAR').taxa.toFixed(2).replace('.',',');
+  const td=DB.copMensal;
+  mkC('c-cop-bar','bar',{
+    labels:td.map(r=>r.mes),
+    datasets:[{label:'Volume Mensal',data:td.map(r=>r.total),backgroundColor:MC,borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#FF4500',font:{weight:'700',size:12}}},y:{display:false}}});
+
+  mkC('c-cop-linhas','bar',{
+    labels:td.map(r=>r.mes),
+    datasets:[
+      {label:'Moegão', data:td.map(r=>r.moegao),backgroundColor:'rgba(237,125,49,.8)', borderRadius:0},
+      {label:'Linha 5',data:td.map(r=>r.l5),     backgroundColor:'rgba(68,114,196,.8)', borderRadius:0},
+      {label:'Linha 6',data:td.map(r=>r.l6),      backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+    ]
+  },{scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  mkC('c-cop-par','bar',{
+    labels:['Moegão','Linha 5','Linha 6'],
+    datasets:[
+      {label:'Op(%)',   data:DB.copParadas.map(r=>(r.moegao[0]+r.l5[0]+r.l6[0])/3).slice(0,3).map((_,i)=>[DB.copParadas[i].moegao[0],DB.copParadas[i].l5[0],DB.copParadas[i].l6[0]][0]).slice(0,1),backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+    ].concat([
+      {label:'Operação (%)',  data:DB.copParadas[3].moegao.concat([DB.copParadas[3].l5[0],DB.copParadas[3].l6[0]]).slice(0,3).map((v,i)=>[DB.copParadas[3].moegao[0],DB.copParadas[3].l5[0],DB.copParadas[3].l6[0]][i]),backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+      {label:'Terminal (%)', data:[DB.copParadas[3].moegao[1],DB.copParadas[3].l5[1],DB.copParadas[3].l6[1]],backgroundColor:'rgba(237,125,49,.8)',borderRadius:0},
+      {label:'Ferrovia (%)',data:[DB.copParadas[3].moegao[2],DB.copParadas[3].l5[2],DB.copParadas[3].l6[2]],backgroundColor:'rgba(68,114,196,.8)',borderRadius:0},
+    ].slice(1))
+  },{scales:{x:{stacked:true},y:{stacked:true,max:100}}});
+
+  // Rebuild simpler
+  charts['c-cop-par']?.destroy();
+  mkC('c-cop-par','bar',{
+    labels:['Moegão','Linha 5','Linha 6'],
+    datasets:[
+      {label:'Operação (%)',  data:[DB.copParadas[3].moegao[0],DB.copParadas[3].l5[0],DB.copParadas[3].l6[0]], backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+      {label:'Terminal (%)',  data:[DB.copParadas[3].moegao[1],DB.copParadas[3].l5[1],DB.copParadas[3].l6[1]], backgroundColor:'rgba(237,125,49,.8)', borderRadius:0},
+      {label:'Ferrovia (%)', data:[DB.copParadas[3].moegao[2],DB.copParadas[3].l5[2],DB.copParadas[3].l6[2]], backgroundColor:'rgba(68,114,196,.8)',  borderRadius:0},
+    ]
+  },{scales:{x:{stacked:true},y:{stacked:true,max:100,title:{display:true,text:'% (Abril)',color:'#A6A6A6'}}}});
+
+  makeTable('tbl-cop',
+    ['Linha/Moegão','Volume (ton)','Taxa (Vgs/Hr)','Commodity'],
+    DB.copData.map(r=>[r.m,fn(r.ton),fn(r.taxa,2),r.com])
+  );
+}
+
+function buildCLI(){
+  document.getElementById('cli-vag').textContent=fn(DB.volumeTotal.find(r=>r.t==='CLI').v);
+  document.getElementById('cli-taxa').textContent=DB.volumeTotal.find(r=>r.t==='CLI').taxa.toFixed(2).replace('.',',');
+  const td=DB.cliMensal;
+  mkC('c-cli-bar','bar',{
+    labels:td.map(r=>r.mes),
+    datasets:[{label:'Volume Mensal',data:td.map(r=>r.total),backgroundColor:MC,borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#FF4500',font:{weight:'700',size:12}}},y:{display:false}}});
+
+  mkC('c-cli-moegas','bar',{
+    labels:td.map(r=>r.mes),
+    datasets:[
+      {label:'CL-Mar',   data:td.map(r=>r.clm), backgroundColor:'rgba(237,125,49,.8)', borderRadius:0},
+      {label:'CL-Terra', data:td.map(r=>r.clt), backgroundColor:'rgba(68,114,196,.8)', borderRadius:0},
+      {label:'Moeg.Mar', data:td.map(r=>r.mm),  backgroundColor:'rgba(255,69,0,.8)',   borderRadius:0},
+      {label:'Moeg.Terra',data:td.map(r=>r.mt), backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+      {label:'T23',      data:td.map(r=>r.t23), backgroundColor:'rgba(255,193,7,.8)',  borderRadius:0},
+    ]
+  },{scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  mkC('c-cli-par','bar',{
+    labels:['CL-Mar','CL-Terra','Moeg-Mar','Moeg-Terra','T23'],
+    datasets:[
+      {label:'Operação (%)',  data:DB.cliParadas[0].clm.slice(0,1).concat([DB.cliParadas[0].clt[0],DB.cliParadas[0].mm[0],DB.cliParadas[0].mt[0],DB.cliParadas[0].t23[0]]),backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+      {label:'Terminal (%)',  data:[DB.cliParadas[0].clm[1],DB.cliParadas[0].clt[1],DB.cliParadas[0].mm[1],DB.cliParadas[0].mt[1],DB.cliParadas[0].t23[1]],backgroundColor:'rgba(237,125,49,.8)',borderRadius:0},
+      {label:'Ferrovia (%)', data:[DB.cliParadas[0].clm[2],DB.cliParadas[0].clt[2],DB.cliParadas[0].mm[2],DB.cliParadas[0].mt[2],DB.cliParadas[0].t23[2]],backgroundColor:'rgba(68,114,196,.8)',borderRadius:0},
+    ]
+  },{scales:{x:{stacked:true},y:{stacked:true,max:100,title:{display:true,text:'% (Janeiro)',color:'#A6A6A6'}}}});
+
+  makeTable('tbl-cli',
+    ['Moega','Volume (ton)','Taxa (Vgs/Hr)','Commodity'],
+    DB.cliData.map(r=>[r.m,fn(r.ton),fn(r.taxa,2),r.com])
+  );
+}
+
+function buildMoegas(){
+  const allMoegas=[
+    {m:'CLI – Moegão Mar',  v:DB.cliData.find(r=>r.m==='Moegão Mar')?.ton||31408, taxa:4.86,t:'CLI'},
+    {m:'CLI – CL (Mar/T)',  v:DB.cliData.find(r=>r.m==='Costa Leite (Mar/Terra)')?.ton||24148,taxa:3.99,t:'CLI'},
+    {m:'CLI – Moegão Terra',v:DB.cliData.find(r=>r.m==='Moegão Terra')?.ton||27014,taxa:4.24,t:'CLI'},
+    {m:'CLI – T23',         v:DB.cliData.find(r=>r.m==='T23')?.ton||10096,taxa:1.51,t:'CLI'},
+    {m:'COP – Moegão',      v:DB.copData[0].ton,taxa:3.87,t:'COPERSUCAR'},
+    {m:'COP – L5/L6',       v:DB.copData[1].ton,taxa:4.24,t:'COPERSUCAR'},
+    {m:'TEC – Linha 12A',   v:DB.tecData[0].ton,taxa:2.69,t:'TEC'},
+    {m:'TEC – Moegão 1',    v:DB.tecData[1].ton,taxa:3.38,t:'TEC'},
+    {m:'TEC – Moegão 2',    v:0,taxa:0,t:'TEC'},
+    {m:'TEC – Moegão 3',    v:0,taxa:0,t:'TEC'},
+    {m:'TGRÃO – Moeg.Terra',v:26076,taxa:4.86,t:'TGRÃO'},
+  ].sort((a,b)=>b.v-a.v);
+
+  mkC('c-moegas-rank','bar',{
+    labels:allMoegas.map(r=>r.m),
+    datasets:[{label:'Volume (ton)',data:allMoegas.map(r=>r.v),backgroundColor:allMoegas.map(r=>TC2[r.t]||'rgba(255,69,0,.6)'),borderRadius:0}]
+  },{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{x:{title:{display:true,text:'Toneladas',color:'#A6A6A6'}},y:{ticks:{color:'#A6A6A6',font:{size:10}}}},
+  });
+
+  mkC('c-moegas-taxa','bar',{
+    labels:allMoegas.map(r=>r.m),
+    datasets:[{label:'Vgs/Hr',data:allMoegas.map(r=>r.taxa),backgroundColor:allMoegas.map(r=>TC2[r.t]||'rgba(255,69,0,.6)'),borderRadius:0}]
+  },{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{x:{title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}},y:{ticks:{color:'#A6A6A6',font:{size:10}}}},
+  });
+
+  makeTable('tbl-moegas',
+    ['Moega','Terminal','Volume (ton)','Taxa (Vgs/Hr)','Status'],
+    allMoegas.map(r=>[r.m,r.t,fn(r.v),fn(r.taxa,2),r.v>0?statusTag('Operacional'):statusTag('Encostada')])
+  );
+}
+
+function buildProdutos(){
+  mkC('c-prod-donut','doughnut',{
+    labels:DB.produtos.map(r=>r.p+' ('+r.pct+'%)'),
+    datasets:[{data:DB.produtos.map(r=>r.ton),backgroundColor:['rgba(237,125,49,.85)','rgba(68,114,196,.85)'],borderColor:'#1E1E1E',borderWidth:2}]
+  },{plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+
+  mkC('c-ferr-donut','doughnut',{
+    labels:DB.ferrovias.map(r=>r.f+' ('+r.pct+'%)'),
+    datasets:[{data:DB.ferrovias.map(r=>r.ton),backgroundColor:['rgba(255,69,0,.85)','rgba(165,165,165,.85)'],borderColor:'#1E1E1E',borderWidth:2}]
+  },{plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+
+  // CLI por moega (produtos)
+  mkC('c-prod-cli','bar',{
+    labels:DB.cliData.map(r=>r.m.replace('Costa Leite ','CL-')),
+    datasets:[{label:'Volume (ton)',data:DB.cliData.map(r=>r.ton),backgroundColor:'rgba(255,69,0,.75)',borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Toneladas',color:'#A6A6A6'}}}});
+
+  mkC('c-prod-tec','bar',{
+    labels:DB.tecData.map(r=>r.m),
+    datasets:[{label:'Volume (ton)',data:DB.tecData.map(r=>r.ton),backgroundColor:'rgba(68,114,196,.75)',borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Toneladas',color:'#A6A6A6'}}}});
+}
+
+function buildPlanejado(){
+  mkC('c-plan-tgrao','bar',{
+    labels:DB.tgraoMensal.map(r=>r.mes),
+    datasets:[
+      {label:'Planejado', data:DB.tgraoMensal.map(r=>r.plan), backgroundColor:'rgba(100,100,100,.5)',borderRadius:0},
+      {label:'Realizado', data:DB.tgraoMensal.map(r=>r.real), backgroundColor:'rgba(237,125,49,.8)',  borderRadius:0},
+    ]
+  },{scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  mkC('c-plan-cli','bar',{
+    labels:DB.cliMensal.map(r=>r.mes),
+    datasets:[
+      {label:'Planejado', data:DB.cliMensal.map(r=>r.plan), backgroundColor:'rgba(100,100,100,.5)',borderRadius:0},
+      {label:'Realizado', data:DB.cliMensal.map(r=>r.total),backgroundColor:'rgba(255,69,0,.8)',   borderRadius:0},
+    ]
+  },{scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  makeTable('tbl-plan',
+    ['Terminal','Mês','Planejado','Realizado','Δ','Atingimento','Status'],
+    [
+      ...DB.tgraoMensal.map(r=>{const d=r.real-r.plan;const pct=(r.real/r.plan*100).toFixed(1);return['TGRÃO',r.mes,fn(r.plan),fn(r.real),(d>=0?'+':'')+fn(d),pct+'%',pct>=100?statusTag('OK'):statusTag('Atenção')]}),
+      ...DB.cliMensal.map(r=>{const d=r.total-r.plan;const pct=(r.total/r.plan*100).toFixed(1);return['CLI',r.mes,fn(r.plan),fn(r.total),(d>=0?'+':'')+fn(d),pct+'%',pct>=100?statusTag('OK'):statusTag('Atenção')]}),
+    ]
+  );
+}
+
+function buildEficiencia(){
+  const ef=DB.eficiencia;
+  document.getElementById('ef-kpis').innerHTML=[
+    {lbl:'Melhor Eficiência',   val:'94.2%', sub:'TEC',        c:'green'},
+    {lbl:'Maior Horas Perdidas',val:'926h',  sub:'COPERSUCAR', c:'red'},
+    {lbl:'Tempo Op. Médio',     val:'66.5%', sub:'Geral',      c:'orange'},
+    {lbl:'Ferrovia Geral',      val:'25.2%', sub:'Média 4 terminais',c:'blue'},
+  ].map(k=>`<div class="kpi-card ${k.c}">
+    <div class="kpi-label">${k.lbl}</div>
+    <div class="kpi-val sm">${k.val}</div>
+    <div class="kpi-sub">${k.sub}</div>
+  </div>`).join('');
+
+  mkC('c-ef-bar','bar',{
+    labels:ef.map(r=>r.t),
+    datasets:[{label:'Eficiência (%)',data:ef.map(r=>r.ef),backgroundColor:ef.map(r=>TC2[r.t]||'rgba(255,69,0,.7)'),borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{min:80,max:100,title:{display:true,text:'%',color:'#A6A6A6'}}}});
+
+  mkC('c-ef-donut','doughnut',{
+    labels:DB.tempos.map(r=>r.tipo+' '+r.pct+'%'),
+    datasets:[{data:DB.tempos.map(r=>r.pct),backgroundColor:['rgba(68,114,196,.85)','rgba(237,125,49,.85)','rgba(255,69,0,.85)','rgba(165,165,165,.85)'],borderColor:'#1E1E1E',borderWidth:2}]
+  },{plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+
+  mkC('c-ef-horas','bar',{
+    labels:DB.horasPerdidas.map(r=>r.t),
+    datasets:[{label:'Horas Perdidas',data:DB.horasPerdidas.map(r=>r.h),backgroundColor:'rgba(68,114,196,.8)',borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Horas',color:'#A6A6A6'}}}});
+
+  renderPBars('ef-pbars',ef.flatMap(r=>[
+    {l:`${r.t} · Operação`,v:r.op,   c:'pb-gray'},
+    {l:`${r.t} · Parada`,  v:r.parada,c:'pb-orange'},
+  ]));
+
+  makeTable('tbl-ef',
+    ['Terminal','Eficiência (%)','Tempo Op (%)','Tempo Parada (%)','Ociosidade (%)','Índice'],
+    ef.map(r=>[r.t,fp(r.ef),fp(r.op),fp(r.parada),fp(r.ocio),statusTag(r.idx)])
+  );
+}
+
+function buildKpis(){
+  document.getElementById('kpi-list').innerHTML=DB.kpis.map(k=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-size:12px;color:var(--gray2)">${k.i}</div>
+        <div style="font-size:9px;color:var(--gray);margin-top:2px">Meta: ${fn(k.meta,1)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:16px;font-weight:700;color:var(--white);font-family:'Montserrat',sans-serif">${fn(k.v,k.v<100?1:0)}</div>
+        <div class="kpi-trend trend-up" style="font-size:9px">▲ +${fn(k.var,1)}%</div>
+      </div>
+    </div>`).join('');
+
+  mkC('c-kpi-gauge','bar',{
+    labels:DB.kpis.map(r=>r.i.length>18?r.i.substring(0,18)+'…':r.i),
+    datasets:[
+      {label:'Realizado',data:DB.kpis.map(r=>r.v),  backgroundColor:'rgba(68,114,196,.8)', borderRadius:0},
+      {label:'Meta',     data:DB.kpis.map(r=>r.meta),backgroundColor:'rgba(255,69,0,.3)',  borderRadius:0},
+    ]
+  },{scales:{y:{title:{display:true,text:'Valor',color:'#A6A6A6'}}}});
+
+  document.getElementById('lpi-list').innerHTML=DB.lpis.map(l=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:12px;color:var(--gray2)">${l.i}</div><div style="font-size:9px;color:var(--gray);margin-top:2px">Limite: ${l.lim}</div></div>
+      <div style="text-align:right">
+        <div style="font-size:16px;font-weight:700;color:var(--white);font-family:'Montserrat',sans-serif">${l.v}</div>
+        ${l.ok?'<div class="kpi-trend trend-up">✓ OK</div>':'<div class="kpi-trend trend-dn">✗ Limite</div>'}
+      </div>
+    </div>`).join('');
+
+  makeTable('tbl-status',
+    ['Terminal','Produtividade','Utilização','Status Geral'],
+    [
+      ['TGRÃO','🟢 Estável','🟢 Normal','🟢 OK'],
+      ['TEC','🟢 Recorde','🟢 Alto','🟢 OK'],
+      ['COPERSUCAR','🟢 Estável','🟡 Moderado','🟡 Atenção'],
+      ['CLI','🟢 Crescimento','🟡 Moderado','🟢 OK'],
+    ]
+  );
+}
+
+function buildRiscos(){
+  document.getElementById('risk-matrix').innerHTML=DB.riscos.map(r=>{
+    const alto=r.niv==='Alto';const opp=r.niv==='Oportunidade';
+    const color=opp?'var(--green)':alto?'var(--red)':'var(--yellow)';
+    return`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:8px;height:8px;border-radius:1px;background:${color};flex-shrink:0;margin-top:4px"></div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:600;color:var(--white);margin-bottom:2px">${r.r}</div>
+        <div style="font-size:10px;color:var(--gray)">Prob: ${r.prob} · Impacto: ${r.imp}</div>
+      </div>
+      <div>${statusTag(r.niv)}</div>
+      <div style="font-size:10px;color:var(--gray);min-width:70px;text-align:right">${r.acao}</div>
+    </div>`;
+  }).join('');
+
+  const alto=DB.riscos.filter(r=>r.niv==='Alto').length;
+  const med=DB.riscos.filter(r=>r.niv==='Médio').length;
+  const opp=DB.riscos.filter(r=>r.niv==='Oportunidade').length;
+  mkC('c-risk','doughnut',{
+    labels:['Risco Alto','Risco Médio','Oportunidade'],
+    datasets:[{data:[alto,med,opp],backgroundColor:['rgba(255,82,82,.85)','rgba(255,193,7,.85)','rgba(0,200,83,.85)'],borderColor:'#1E1E1E',borderWidth:2}]
+  },{plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+
+  makeTable('tbl-acoes',
+    ['Ação','Prioridade','Impacto Esperado','Prazo','Responsável','Status'],
+    DB.acoes.map(a=>[a.a,a.p,a.imp,a.pz,a.r,statusTag(a.s)])
+  );
+}
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+const BUILDERS={
+  overview:()=>window.buildOverview(),
+  volume:()=>window.buildVolume(),
+  taxa:buildTaxa,
+  tendencia:buildTendencia,
+  paradas:buildParadas,
+  jan_mai:buildJanMai,
+  tgrao:buildTGRAO,
+  tec:buildTEC,
+  cop:buildCOP,
+  cli:buildCLI,
+  moegas:buildMoegas,
+  produtos:buildProdutos,
+  planejado:buildPlanejado,
+  eficiencia:buildEficiencia,
+  kpis:buildKpis,
+  riscos:buildRiscos,
+};
+const BUILT={};
+
+document.querySelectorAll('.nav-item[data-p]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p=btn.dataset.p;
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('active'));
+    btn.classList.add('active');
+    const el=document.getElementById('page-'+p); if(el) el.classList.add('active');
+    if(!BUILT[p]&&BUILDERS[p]){BUILDERS[p]();BUILT[p]=true;}
+  });
+});
+
+// ═══════════════════════════════════════════
+//  SIDEBAR TOGGLE
+// ═══════════════════════════════════════════
+const sidebarEl = document.querySelector('.sidebar');
+const shellEl   = document.getElementById('mainShell');
+const toggleBtn = document.getElementById('sidebarToggle');
+
+toggleBtn.addEventListener('click', () => {
+  const collapsed = shellEl.classList.toggle('sidebar-collapsed');
+  toggleBtn.classList.toggle('collapsed', collapsed);
+  toggleBtn.style.left = collapsed ? '0' : '220px';
+});
+// initial position
+toggleBtn.style.left = '220px';
+toggleBtn.style.top = '50%';
+
+// ═══════════════════════════════════════════
+//  MANUAL MODAL
+// ═══════════════════════════════════════════
+document.getElementById('btnManual').addEventListener('click', () => {
+  document.getElementById('manualModal').classList.add('open');
+});
+document.getElementById('manualClose').addEventListener('click', () => {
+  document.getElementById('manualModal').classList.remove('open');
+});
+document.getElementById('manualModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+// ── GUIA DE KPIs ──────────────────────────────────────────────────────────
+document.getElementById('btnKpiInfo').addEventListener('click', () => {
+  document.getElementById('kpiInfoModal').classList.add('open');
+});
+document.getElementById('kpiInfoClose').addEventListener('click', () => {
+  document.getElementById('kpiInfoModal').classList.remove('open');
+});
+document.getElementById('kpiInfoModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+// ── MANUAL DE COLABORAÇÃO ─────────────────────────────────────────────────
+document.getElementById('btnColaboracao').addEventListener('click', () => {
+  document.getElementById('colaboracaoModal').classList.add('open');
+});
+document.getElementById('colaboracaoClose').addEventListener('click', () => {
+  document.getElementById('colaboracaoModal').classList.remove('open');
+});
+document.getElementById('colaboracaoModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+// ── GLOSSÁRIO ─────────────────────────────────────────────────────────────
+const GLOSSARIO = [
+  {sigla:'AGUARDANDO RETIRADA DE VAZIOS',def:'Vagão já descarregado aguardando remoção da área de descarga para liberar espaço para o próximo vagão.',cat:'paradas'},
+  {sigla:'FVIA',def:'Falta de Alívio (COP) — Ausência de locomotiva ou equipamento para movimentação de vagões na área do terminal COPERSUCAR.',cat:'paradas'},
+  {sigla:'SEM OFERTA / FALTA DE OFERTA',def:'(COP) Ausência de vagões disponíveis para descarga enviados pela ferrovia. Terminal aguardando chegada de composições.',cat:'paradas'},
+  {sigla:'MANUTENÇÃO',def:'Parada Operacional (COP) — Terminal ou equipamento em manutenção programada ou corretiva, impedindo a operação de descarga.',cat:'paradas'},
+  {sigla:'DOCUMENTAÇÃO',def:'Documentação — Ferrovia (COP) — Parada por pendências documentais da ferrovia (nota fiscal, CRT, conhecimento de transporte) impedindo o início da descarga.',cat:'paradas'},
+  {sigla:'MEC / TRUQUEIRO',def:'Atendimento Truqueiro (COP) — Parada aguardando atendimento mecânico de truque (sistema de rodagem do vagão) para liberação da descarga.',cat:'paradas'},
+  {sigla:'VAGÃO PLUGADO',def:'Vagão com tampa de descarga obstruída ou mecanismo de abertura emperrado, impedindo o fluxo do produto. Requer intervenção técnica.',cat:'vagoes'},
+  {sigla:'VAGÃO APARTADO',def:'Vagão separado da composição principal por alguma irregularidade (avaria, produto incorreto, documentação pendente) aguardando resolução antes da descarga.',cat:'vagoes'},
+  {sigla:'TETO MOLHADO',def:'Condição de vagão com teto danificado ou com infiltração que pode ter comprometido a qualidade da carga. Requer vistoria antes da descarga. Pode ser liberado após avaliação (CONDIÇÃO INSEGURA – LIBERADO PARA DESCARGA).',cat:'vagoes'},
+  {sigla:'QUEBRA DE SAÍDA',def:'Vagão com abertura de descarga danificada (quebrada) impossibilitando a vistoria normal. Requer procedimento especial para abertura e descarga.',cat:'vagoes'},
+  {sigla:'SEM ACIONAMENTO',def:'Vagão sem acionamento para vistoria — mecanismo de abertura da tampa não responde ao acionamento padrão, impedindo a inspeção prévia da carga.',cat:'vagoes'},
+  {sigla:'VISTORIADO',def:'Vagão Vistoriado — Carga Completa (sem irregularidade) — Vagão que passou pela inspeção técnica e está aprovado para descarga imediata, sem nenhuma pendência ou avaria registrada.',cat:'vagoes'},
+  {sigla:'TGRÃO',def:'Terminal Graneleiro do Porto de Santos. Opera grãos (soja, milho). 1 moega: Moegão Terra. Menor volume do grupo, operação estável.',cat:'terminais'},
+  {sigla:'TEC',def:'Terminal de Granéis Sólidos. 4 moegas: Linha 12A, Moegão 1, Moegão 2, Moegão 3. Maior crescimento de produtividade no período (Jan–Mai 2026).',cat:'terminais'},
+  {sigla:'COP',def:'COPERSUCAR — Terminal da Cooperativa de Produtores de Cana-de-Açúcar. 3 linhas: Moegão, Linha 5 e Linha 6. Principal commodity: Açúcar.',cat:'terminais'},
+  {sigla:'CLI',def:'Costa Leite Intermodal — Maior terminal do grupo. 5 moegas: CL-Mar, CL-Terra, Moegão Mar, Moegão Terra, T23. Opera Açúcar, Soja e Milho.',cat:'terminais'},
+  {sigla:'MOEGA',def:'Equipamento de recebimento de granéis. Cavidade no piso que recebe o produto por gravidade ou tombamento do vagão, direcionando para correia transportadora.',cat:'terminais'},
+  {sigla:'CLM',def:'Costa Leite Mar — Moega do Terminal CLI voltada para embarque marítimo direto.',cat:'terminais'},
+  {sigla:'CLT',def:'Costa Leite Terra — Moega do Terminal CLI voltada para armazenagem interna.',cat:'terminais'},
+  {sigla:'T23',def:'Terminal 23 — Moega do CLI utilizada para recebimento específico de determinados produtos ou operadores.',cat:'terminais'},
+  {sigla:'RUMO',def:'Rumo Logística S.A. — Maior operadora ferroviária do Brasil. Malha Sul e Sudeste. Principal parceiro dos terminais analisados.',cat:'ferroviario'},
+  {sigla:'MRS',def:'MRS Logística S.A. — Operadora da malha ferroviária sudeste (RJ, SP, MG). Segundo maior operador nos terminais analisados.',cat:'ferroviario'},
+  {sigla:'VLI',def:'Valor da Logística Integrada — Operadora de malha centro-norte e nordeste. Menor participação no mix de entregas.',cat:'ferroviario'},
+  {sigla:'CRT',def:'Conhecimento de Transporte Rodoviário/Ferroviário — Documento fiscal obrigatório que acompanha a carga durante o transporte ferroviário.',cat:'ferroviario'},
+  {sigla:'TRUQUE',def:'Sistema de rodagem do vagão ferroviário: rodas, eixos, molas e freios. Problemas no truque geram paradas para atendimento mecânico.',cat:'ferroviario'},
+  {sigla:'VGS/HR',def:'Vagões por Hora — Principal KPI de produtividade. Mede quantos vagões são descarregados por hora em cada terminal ou moega.',cat:'kpi'},
+  {sigla:'LPI',def:'Leading Performance Indicator — Indicador de processo que sinaliza tendências antes que afetem os resultados. Ex: tempo de parada, sincronismo.',cat:'kpi'},
+  {sigla:'KPI',def:'Key Performance Indicator — Indicador Chave de Desempenho. Métricas que medem o resultado efetivo da operação.',cat:'kpi'},
+  {sigla:'EFICIÊNCIA OP.',def:'Eficiência Operacional (%) — Percentual do tempo em que o terminal está efetivamente em operação de descarga. Meta: acima de 90%.',cat:'kpi'},
+];
+
+function renderGlossario(filter='all', search='') {
+  const el = document.getElementById('glossList');
+  if (!el) return;
+  let items = GLOSSARIO;
+  if (filter !== 'all') items = items.filter(i => i.cat === filter);
+  if (search) {
+    const s = search.toLowerCase();
+    items = items.filter(i => i.sigla.toLowerCase().includes(s) || i.def.toLowerCase().includes(s));
+  }
+  if (!items.length) { el.innerHTML = `<div style="padding:20px;text-align:center;color:var(--gray)">Nenhum termo encontrado.</div>`; return; }
+  const catNames = {paradas:'Paradas',vagoes:'Vagões',terminais:'Terminais',ferroviario:'Ferroviário',kpi:'KPI/Métricas'};
+  el.innerHTML = items.map(i => `
+    <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+      <div style="min-width:175px;flex-shrink:0">
+        <span style="background:var(--orange3);border:1px solid var(--orange);color:var(--orange);padding:2px 8px;font-size:10px;font-weight:800;font-family:'Montserrat',sans-serif;letter-spacing:.3px;display:inline-block">${i.sigla}</span>
+        <div style="margin-top:4px"><span style="font-size:9px;color:var(--gray3);font-family:'Montserrat',sans-serif;letter-spacing:.5px;text-transform:uppercase">${catNames[i.cat]||i.cat}</span></div>
+      </div>
+      <div style="font-size:11px;color:var(--gray2);line-height:1.6">${i.def}</div>
+    </div>`).join('');
+}
+
+document.getElementById('btnGlossario').addEventListener('click', () => {
+  renderGlossario();
+  document.getElementById('glossarioModal').classList.add('open');
+});
+document.getElementById('glossarioClose').addEventListener('click', () => {
+  document.getElementById('glossarioModal').classList.remove('open');
+});
+document.getElementById('glossarioModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+document.getElementById('glossSearch')?.addEventListener('input', e => {
+  renderGlossario(document.getElementById('glossFilter').value, e.target.value);
+});
+document.getElementById('glossFilter')?.addEventListener('change', e => {
+  renderGlossario(e.target.value, document.getElementById('glossSearch')?.value||'');
+});
+
+// ── LOG DE ALTERAÇÕES ─────────────────────────────────────────────────────
+const LOG_KEY = 'nstech_operation_log';
+
+function getLog() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch(e) { return []; }
+}
+
+function appendLog(action, detail, user) {
+  const log = getLog();
+  log.unshift({ id:Date.now(), ts:new Date().toISOString(), action, detail:detail||'', user:user||'sistema', version:getCurrentVersion() });
+  if (log.length > 200) log.splice(200);
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch(e) {}
+}
+
+function clearLog() {
+  if (!confirm('Tem certeza que deseja limpar todo o Log de Alterações?')) return;
+  try { localStorage.removeItem(LOG_KEY); } catch(e) {}
+  renderLog();
+  showToast('✓ Log de alterações limpo');
+}
+
+function renderLog() {
+  const log = getLog();
+  const countEl = document.getElementById('logCount');
+  const listEl  = document.getElementById('logList');
+  if (countEl) countEl.textContent = `${log.length} registro(s) encontrado(s)`;
+  if (!listEl) return;
+  if (!log.length) { listEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--gray3);font-size:12px">Nenhum registro encontrado.</div>`; return; }
+  listEl.innerHTML = log.map(entry => {
+    const d = new Date(entry.ts);
+    return `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+      <div style="flex-shrink:0;width:140px">
+        <div style="font-size:10px;color:var(--orange);font-weight:700;font-family:'Montserrat',sans-serif">${fmtDate(d)}</div>
+        <div style="font-size:9px;color:var(--gray3);margin-top:2px">${entry.version||'v1.0'}</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:600;color:var(--white)">${entry.action}</div>
+        <div style="font-size:11px;color:var(--gray);margin-top:2px">${entry.detail}</div>
+      </div>
+      <div style="font-size:10px;color:var(--gray3);flex-shrink:0;text-align:right">👤 ${entry.user}</div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('btnLog').addEventListener('click', () => {
+  renderLog();
+  document.getElementById('logModal').classList.add('open');
+});
+document.getElementById('logClose').addEventListener('click', () => {
+  document.getElementById('logModal').classList.remove('open');
+});
+document.getElementById('logModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+// ── VERSIONING ────────────────────────────────────────────────────────────
+const VER_KEY = 'nstech_versions';
+const INITIAL_VERSIONS = [
+  {ver:'1.0',date:'05/2026',desc:'Lançamento inicial. 16 seções, filtros globais, exportação PNG/PDF/Excel, sidebar retrátil, importação XLSX/CSV, Manual de Uso, Log de Alterações, Glossário.',user:'Luiz C. Oliveira'},
+];
+
+function getVersions() {
+  try { return JSON.parse(localStorage.getItem(VER_KEY)||'null') || INITIAL_VERSIONS; } catch(e) { return INITIAL_VERSIONS; }
+}
+
+function getCurrentVersion() {
+  const v = getVersions();
+  return v.length ? 'v'+v[0].ver : 'v1.0';
+}
+
+function bumpVersion(desc, user) {
+  const vers = getVersions();
+  const last = vers[0]?.ver || '1.0';
+  const parts = last.split('.');
+  parts[1] = String(parseInt(parts[1]||0)+1);
+  const newVer = parts.join('.');
+  const today = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  vers.unshift({ver:newVer, date:`${pad(today.getDate())}/${pad(today.getMonth()+1)}/${today.getFullYear()}`, desc:desc||'Atualização de dados', user:user||'sistema'});
+  try { localStorage.setItem(VER_KEY, JSON.stringify(vers)); } catch(e) {}
+  updateVersionBadge();
+}
+
+function updateVersionBadge() {
+  const v = getCurrentVersion();
+  const badge = document.getElementById('versionBadge');
+  if (badge) badge.textContent = `Versão ${v}`;
+  const buildEl = document.getElementById('buildDate');
+  if (buildEl) { const t=new Date(); buildEl.textContent=`Build: ${String(t.getMonth()+1).padStart(2,'0')}/${t.getFullYear()}`; }
+}
+
+function renderVersionHistory() {
+  const el = document.getElementById('versionHistory');
+  if (!el) return;
+  const vers = getVersions();
+  el.innerHTML = vers.map((v,i) => `
+    <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+      <span style="background:${i===0?'var(--orange)':'var(--bg4)'};border:1px solid ${i===0?'var(--orange)':'var(--border2)'};color:${i===0?'#fff':'var(--gray)'};padding:3px 10px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:11px;flex-shrink:0">v${v.ver}</span>
+      <div style="flex:1">
+        <div style="font-size:11px;font-weight:600;color:var(--white)">${v.desc}</div>
+        <div style="font-size:10px;color:var(--gray3);margin-top:3px">${v.date} · ${v.user}</div>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('btnCreditos').addEventListener('click', () => {
+  updateVersionBadge(); renderVersionHistory();
+  document.getElementById('creditosModal').classList.add('open');
+});
+document.getElementById('creditosClose').addEventListener('click', () => {
+  document.getElementById('creditosModal').classList.remove('open');
+});
+document.getElementById('creditosModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+// ═══════════════════════════════════════════
+//  FILTER STATE & ENGINE
+// ═══════════════════════════════════════════
+const FILTERS = { terminal: 'all', mes: 'all', produto: 'all', operador: 'all' };
+
+// Maps terminal filter value to array indices in mensal data
+const TERM_IDX = { TGRÃO: 0, TEC: 1, COPERSUCAR: 2, CLI: 3 };
+const MES_NAMES = ['Janeiro','Fevereiro','Março','Abril','Maio'];
+
+/** Return filtered volumeTotal array based on current FILTERS */
+function filteredVolume() {
+  return DB.volumeTotal.filter(r => {
+    if (FILTERS.terminal !== 'all' && r.t !== FILTERS.terminal) return false;
+    return true;
+  });
+}
+
+/** Return filtered mensal series {label, data} */
+function filteredMensal() {
+  const all = [
+    { label: 'TGRÃO',      data: DB.mensal.tgrao, color: '#ED7D31' },
+    { label: 'TEC',        data: DB.mensal.tec,   color: '#4472C4' },
+    { label: 'COPERSUCAR', data: DB.mensal.cop,   color: '#A5A5A5' },
+    { label: 'CLI',        data: DB.mensal.cli,   color: '#FF4500' },
+  ];
+  let series = FILTERS.terminal === 'all' ? all : all.filter(s => s.label === FILTERS.terminal);
+
+  // Apply month filter: zero out other months
+  if (FILTERS.mes !== 'all') {
+    const mi = parseInt(FILTERS.mes);
+    series = series.map(s => ({
+      ...s,
+      data: s.data.map((v, i) => (i === mi ? v : 0))
+    }));
+  }
+  return series;
+}
+
+/** Rebuild the currently active page respecting filters */
+function applyFilters() {
+  const active = document.querySelector('.nav-item.active')?.dataset?.p || 'overview';
+  // Force rebuild
+  delete BUILT[active];
+  if (BUILDERS[active]) { BUILDERS[active](); BUILT[active] = true; }
+}
+
+// Wire filter selects
+document.getElementById('fTerminal').addEventListener('change', e => { FILTERS.terminal = e.target.value; applyFilters(); });
+document.getElementById('fMes').addEventListener('change',      e => { FILTERS.mes      = e.target.value; applyFilters(); });
+document.getElementById('fProduto').addEventListener('change',  e => { FILTERS.produto  = e.target.value; applyFilters(); });
+document.getElementById('fOperador').addEventListener('change', e => { FILTERS.operador = e.target.value; applyFilters(); });
+
+document.getElementById('btnClear').addEventListener('click', () => {
+  ['fTerminal','fMes','fProduto','fOperador'].forEach(id => { document.getElementById(id).value = 'all'; });
+  FILTERS.terminal = FILTERS.mes = FILTERS.produto = FILTERS.operador = 'all';
+  applyFilters();
+  showToast('✓ Filtros limpos — exibindo dados consolidados');
+});
+
+// ── Patch buildOverview to respect filters ──────────────
+const _buildOverviewOrig = buildOverview;
+window.buildOverview = function() {
+  const fVol  = filteredVolume();
+  const fSer  = filteredMensal();
+  const totV  = fVol.reduce((s,r) => s + r.v, 0);
+  const totH  = fVol.reduce((s,r) => s + r.h, 0);
+  const avgT  = fVol.length ? fVol.reduce((s,r) => s + r.taxa, 0) / fVol.length : 0;
+
+  document.getElementById('ov-kpis').innerHTML = [
+    {lbl:'Total de Vagões (Filtrado)', val:fn(totV),      sub:'Terminais selecionados', trend:`${fVol.length} terminal(is)`, tc:'trend-ok', c:'orange'},
+    {lbl:'Volume Total (Toneladas)',   val:fn(DB.totalTon),sub:'186.753 ton descarregadas',trend:'▲ +2.8%', tc:'trend-up', c:'green'},
+    {lbl:'Taxa Média (Vgs/Hr)',        val:avgT.toFixed(2),sub:'Seleção atual',           trend:'▲ +2.1%', tc:'trend-up', c:'blue'},
+    {lbl:'Melhor Terminal',            val:'CLI',           sub:'12.03 Vgs/Hr · 29.312 vag',trend:'🏆 Líder',tc:'trend-ok',c:'orange'},
+    {lbl:'Horas Totais',               val:fn(totH),        sub:'Seleção atual',           trend:'→ Estável',tc:'trend-neu',c:'gray'},
+    {lbl:'Índice de Paradas',          val:'40.9%',          sub:'Média ferrovia seleção',  trend:'▼ Alerta',tc:'trend-dn',c:'red'},
+    {lbl:'Eficiência Geral',           val:'90.8%',          sub:'Média dos terminais',     trend:'▲ Acima meta',tc:'trend-up',c:'green'},
+    {lbl:'Período',                    val:'01/01–31/05',    sub:'Análise consolidada 2026',trend:'5 meses',tc:'trend-ok',c:'yellow'},
+  ].map(k=>`<div class="kpi-card ${k.c}">
+    <div class="kpi-label">${k.lbl}</div>
+    <div class="kpi-val sm">${k.val}</div>
+    <div class="kpi-sub">${k.sub}</div>
+    <div class="kpi-trend ${k.tc}">${k.trend}</div>
+  </div>`).join('');
+
+  // Prod bar
+  mkC('c-ov-prod','bar',{
+    labels: fVol.map(r => r.t),
+    datasets:[{
+      label:'Produtividade (Vgs/Hr)',
+      data: fVol.map(r => r.taxa),
+      backgroundColor: fVol.map(r => TC2[r.t]),
+      borderRadius:0,
+    }]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Vgs/Hr',color:'#A6A6A6'}}}});
+
+  // Paradas
+  mkC('c-ov-paradas','bar',{
+    labels: fVol.map(r => r.t),
+    datasets:[
+      {label:'Ferrovia (%)',data:fVol.map(r=>r.ferr),backgroundColor:'rgba(68,114,196,.8)',borderRadius:0},
+      {label:'Terminal (%)',data:fVol.map(r=>r.term),backgroundColor:'rgba(237,125,49,.8)',borderRadius:0},
+      {label:'Operação (%)',data:fVol.map(r=>r.op),  backgroundColor:'rgba(165,165,165,.8)',borderRadius:0},
+    ]
+  },{scales:{y:{title:{display:true,text:'%',color:'#A6A6A6'},max:100}}});
+
+  // Mensal line
+  mkC('c-ov-mensal','line',{
+    labels: FILTERS.mes !== 'all' ? [MES_NAMES[parseInt(FILTERS.mes)]] : DB.mesesShort,
+    datasets: fSer.map(s => ({
+      label: s.label,
+      data: FILTERS.mes !== 'all' ? [s.data[parseInt(FILTERS.mes)]] : s.data,
+      borderColor: s.color, tension:.3, pointRadius:5, fill:false, borderWidth:2
+    }))
+  },{scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  // Donut
+  mkC('c-ov-donut','doughnut',{
+    labels: fVol.map(r => r.t),
+    datasets:[{
+      data: fVol.map(r => r.v),
+      backgroundColor: fVol.map(r => TC2[r.t]),
+      borderColor:'#1E1E1E',borderWidth:2,
+    }]
+  },{plugins:{legend:{position:'right'}},scales:{x:{display:false},y:{display:false}}});
+
+  makeTable('tbl-ov',
+    ['Terminal','Vagões','Prod. (Vgs/Hr)','Horas Totais','Ferrovia (%)','Terminal (%)','Operação (%)','Volume (ton)'],
+    fVol.map(r=>[r.t,fn(r.v),fn(r.taxa,2),fn(r.h),fp(r.ferr),fp(r.term),fp(r.op),
+      fn(DB.dadosTotal.find(d=>d.t===r.t||d.t===r.t.replace('COPERSUCAR','Copersucar'))?.ton||0)])
+  );
+};
+
+// ── Patch buildVolume to respect filters ────────────────
+const _buildVolumeOrig = buildVolume;
+window.buildVolume = function() {
+  const fVol = filteredVolume();
+  const fSer = filteredMensal();
+  const totV = fVol.reduce((s,r)=>s+r.v,0);
+
+  document.getElementById('vol-kpis').innerHTML = fVol.map(r=>`
+    <div class="kpi-card orange">
+      <div class="kpi-label">${r.t}</div>
+      <div class="kpi-val sm">${fn(r.v)}</div>
+      <div class="kpi-sub">${fn(r.taxa,2)} Vgs/Hr · ${totV>0?(r.v/totV*100).toFixed(1):0}% do total</div>
+      <div class="kpi-trend trend-ok">${fn(r.h)} horas</div>
+    </div>`).join('');
+
+  mkC('c-vol-total','bar',{
+    labels:fVol.map(r=>r.t),
+    datasets:[{label:'Vagões Acumulados',data:fVol.map(r=>r.v),backgroundColor:fVol.map(r=>TC2[r.t]),borderRadius:0}]
+  },{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  mkC('c-vol-evol','line',{
+    labels: FILTERS.mes !== 'all' ? [MES_NAMES[parseInt(FILTERS.mes)]] : DB.mesesShort,
+    datasets: fSer.map(s=>({
+      label:s.label,
+      data: FILTERS.mes !== 'all' ? [s.data[parseInt(FILTERS.mes)]] : s.data,
+      borderColor:s.color, tension:.3, pointRadius:5, fill:false
+    }))
+  },{scales:{y:{title:{display:true,text:'Vagões',color:'#A6A6A6'}}}});
+
+  renderWaterfall('vol-wf', [...fVol].sort((a,b)=>b.v-a.v).map(r=>({l:r.t,v:r.v,c:TC2[r.t]})));
+
+  // Apply month filter to table
+  const mi = FILTERS.mes !== 'all' ? parseInt(FILTERS.mes) : null;
+  const rows = [];
+  if (FILTERS.terminal === 'all') {
+    const sets = [{k:'tgrao',l:'TGRÃO'},{k:'tec',l:'TEC'},{k:'cop',l:'COPERSUCAR'},{k:'cli',l:'CLI'}];
+    sets.forEach(s => {
+      const vals = mi !== null ? [DB.mensal[s.k][mi]] : DB.mensal[s.k];
+      const total = vals.reduce((a,b)=>a+b,0);
+      rows.push([s.l, ...(mi!==null?['—','—','—','—',fn(vals[0])]:DB.mensal[s.k].map(fn)), fn(total)]);
+    });
+    makeTable('tbl-vol',
+      mi !== null ? ['Terminal',MES_NAMES[mi],'Total'] :
+        ['Terminal','Janeiro','Fevereiro','Março','Abril','Maio','Total'],
+      rows
+    );
+  } else {
+    const k = Object.keys(DB.mensal).find(k2=>(['tgrao','tec','cop','cli'][['TGRÃO','TEC','COPERSUCAR','CLI'].indexOf(FILTERS.terminal)]===k2));
+    if (k) {
+      const vals = DB.mensal[k];
+      const filtVals = mi !== null ? [vals[mi]] : vals;
+      makeTable('tbl-vol',
+        mi !== null ? ['Terminal',MES_NAMES[mi],'Total'] : ['Terminal','Janeiro','Fevereiro','Março','Abril','Maio','Total'],
+        [[FILTERS.terminal, ...filtVals.map(fn), fn(filtVals.reduce((a,b)=>a+b,0))]]
+      );
+    }
+  }
+};
+
+// ═══════════════════════════════════════════
+//  EXPORT — FULL WORKING VERSION
+// ═══════════════════════════════════════════
+
+// ═══════════════════════════════════════════
+//  EXPORT — IMPLEMENTAÇÃO COMPLETA
+// ═══════════════════════════════════════════
+
+/** Utility: mostra progresso no toast durante exportação */
+function toastProgress(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+}
+
+/** Utility: aguarda um tick para o DOM renderizar */
+const tick = () => new Promise(r => setTimeout(r, 80));
+
+/** Utility: html2canvas capture de um elemento com fallback */
+async function captureEl(el, opts = {}) {
+  return html2canvas(el, {
+    backgroundColor: '#1E1E1E',
+    scale: 1.8,
+    useCORS: true,
+    allowTaint: true,
+    logging: false,
+    ...opts
+  });
+}
+
+// ── ⬇ DASH — captura a página ativa inteira e baixa como PNG ────────────
+document.getElementById('btnExportPNG').addEventListener('click', async () => {
+  const activePage = document.querySelector('.page.active');
+  if (!activePage) { showToast('⚠ Nenhuma página ativa'); return; }
+
+  toastProgress('⏳ Capturando dashboard…');
+  await tick();
+
+  try {
+    // Temporariamente expande o elemento para capturar tudo sem scroll
+    const origOverflow = activePage.style.overflow;
+    const origMaxH     = activePage.style.maxHeight;
+    activePage.style.overflow  = 'visible';
+    activePage.style.maxHeight = 'none';
+
+    const canvas = await captureEl(activePage, { scale: 2 });
+
+    activePage.style.overflow  = origOverflow;
+    activePage.style.maxHeight = origMaxH;
+
+    // Adiciona cabeçalho NSTECH na imagem
+    const final = document.createElement('canvas');
+    const headerH = 48;
+    final.width  = canvas.width;
+    final.height = canvas.height + headerH;
+    const ctx = final.getContext('2d');
+
+    // Header bar
+    ctx.fillStyle = '#0A0A0A';
+    ctx.fillRect(0, 0, final.width, headerH);
+    ctx.fillStyle = '#FF4500';
+    ctx.fillRect(0, 0, 6, headerH);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `bold ${Math.round(final.width * 0.016)}px Montserrat,Arial`;
+    ctx.fillText('NSTECH · Performance nos Trilhos · Dashboard Operacional 2026', 20, headerH * 0.65);
+
+    // Page content
+    ctx.drawImage(canvas, 0, headerH);
+
+    const a = document.createElement('a');
+    const pageName = document.querySelector('.nav-item.active')?.textContent?.trim() || 'dashboard';
+    a.download = `NSTECH_Dashboard_${pageName.replace(/[^a-zA-Z0-9]/g,'_')}_${new Date().toISOString().slice(0,10)}.png`;
+    a.href = final.toDataURL('image/png', 1.0);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showToast('✓ Dashboard exportado como PNG!');
+  } catch(err) {
+    showToast('⚠ Erro na captura: ' + err.message);
+    console.error(err);
+  }
+});
+
+// ── ⬇ PDF — Mesmo PNG do DASH convertido para PDF ────────────────────────
+document.getElementById('btnExportPDF').addEventListener('click', async () => {
+  const jsPDFLib = window.jspdf?.jsPDF;
+  if (!jsPDFLib) { showToast('⚠ Biblioteca PDF não carregada, aguarde e tente novamente'); return; }
+
+  const activePage = document.querySelector('.page.active');
+  if (!activePage) { showToast('⚠ Nenhuma página ativa'); return; }
+
+  toastProgress('⏳ Gerando PDF…');
+  await tick();
+
+  try {
+    // PASSO 1: gera exatamente o mesmo canvas do botão DASH
+    const origOverflow = activePage.style.overflow;
+    const origMaxH     = activePage.style.maxHeight;
+    activePage.style.overflow  = 'visible';
+    activePage.style.maxHeight = 'none';
+
+    // Monta canvas combinado com header + gráficos (mesma lógica do DASH)
+    const canvases = [...activePage.querySelectorAll('canvas')];
+    const PAD = 20, HDR_H = 56, FTR_H = 32, W = 1600;
+    const perChart = canvases.length > 0 ? Math.min(Math.max(Math.floor(W * 0.55 / canvases.length), 180), 280) : 0;
+    const kpiCards = [...activePage.querySelectorAll('.kpi-card, .stat-block')];
+    const kpiRows  = Math.ceil(Math.min(kpiCards.length, 8) / 4);
+    const totalH   = HDR_H + FTR_H + PAD * 3
+                   + kpiRows * 88
+                   + Math.ceil(canvases.length / 2) * (perChart + PAD + 28)
+                   + 60;
+
+    const out = document.createElement('canvas');
+    out.width  = W;
+    out.height = Math.max(totalH, 800);
+    const ctx  = out.getContext('2d');
+
+    // Fundo
+    ctx.fillStyle = '#1E1E1E';
+    ctx.fillRect(0, 0, out.width, out.height);
+
+    // Header
+    ctx.fillStyle = '#0A0A0A';
+    ctx.fillRect(0, 0, out.width, HDR_H);
+    ctx.fillStyle = '#FF4500';
+    ctx.fillRect(0, 0, 6, HDR_H);
+    ctx.fillRect(0, HDR_H - 2, out.width, 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 22px Arial,sans-serif';
+    ctx.fillText('nstech', 22, 28);
+    ctx.font = 'bold 14px Arial,sans-serif';
+    ctx.fillStyle = '#FF4500';
+    ctx.fillText('Performance nos Trilhos', 22, 46);
+    ctx.fillStyle = '#A6A6A6';
+    ctx.font = '12px Arial,sans-serif';
+    const pageName = document.querySelector('.nav-item.active')?.textContent?.replace(/[★?]/g,'').trim() || 'Dashboard';
+    ctx.fillText(`Seção: ${pageName}  ·  01/01 à 31/05 de 2026  ·  GBM Tech & Control by NSTECH`, 185, 36);
+    ctx.fillStyle = '#555';
+    ctx.font = '10px Arial,sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Exportado em ${new Date().toLocaleString('pt-BR')}`, out.width - 16, 46);
+    ctx.textAlign = 'left';
+
+    let curY = HDR_H + PAD;
+
+    // KPI Cards
+    if (kpiCards.length > 0) {
+      const kpiW = Math.floor((out.width - PAD * 2) / 4);
+      kpiCards.slice(0, 8).forEach((card, i) => {
+        const col  = i % 4;
+        const row  = Math.floor(i / 4);
+        const x    = PAD + col * kpiW;
+        const y    = curY + row * 88;
+        const lbl  = card.querySelector('.kpi-label,.stat-label')?.textContent?.trim() || '';
+        const val  = card.querySelector('.kpi-val,.hero-num')?.textContent?.trim() || '';
+        const sub  = card.querySelector('.kpi-sub,.stat-unit')?.textContent?.trim() || '';
+        const tnd  = card.querySelector('.kpi-trend')?.textContent?.trim() || '';
+        ctx.fillStyle = '#161616';
+        ctx.fillRect(x + 2, y, kpiW - 8, 80);
+        ctx.fillStyle = '#FF4500';
+        ctx.fillRect(x + 2, y, kpiW - 8, 2);
+        ctx.fillStyle = '#888';
+        ctx.font = 'bold 9px Arial,sans-serif';
+        ctx.fillText(lbl.toUpperCase().slice(0, 30), x + 10, y + 16);
+        ctx.fillStyle = '#FF4500';
+        ctx.font = 'bold 20px Arial,sans-serif';
+        ctx.fillText(val.slice(0, 14), x + 10, y + 42);
+        ctx.fillStyle = '#888';
+        ctx.font = '10px Arial,sans-serif';
+        ctx.fillText(sub.slice(0, 32), x + 10, y + 58);
+        ctx.fillStyle = tnd.includes('▲') || tnd.includes('✓') ? '#00C853' : tnd.includes('▼') ? '#FF5252' : '#FF4500';
+        ctx.font = 'bold 9px Arial,sans-serif';
+        ctx.fillText(tnd.slice(0, 22), x + 10, y + 72);
+      });
+      curY += kpiRows * 88 + PAD;
+    }
+
+    // Gráficos
+    if (canvases.length > 0) {
+      ctx.fillStyle = '#333';
+      ctx.fillRect(PAD, curY, out.width - PAD * 2, 1);
+      ctx.fillStyle = '#666';
+      ctx.font = 'bold 10px Arial,sans-serif';
+      ctx.fillText('GRÁFICOS', PAD, curY + 14);
+      curY += 22;
+
+      const cols = Math.min(canvases.length, 2);
+      const gW   = Math.floor((out.width - PAD * (cols + 1)) / cols);
+      const gH   = Math.round(gW * 0.52);
+
+      canvases.forEach((cv, i) => {
+        if (!cv.width || !cv.height) return;
+        const col   = i % cols;
+        const row   = Math.floor(i / cols);
+        const x     = PAD + col * (gW + PAD);
+        const y     = curY + row * (gH + 28 + PAD);
+        const title = cv.closest('.card')?.querySelector('.ct-title')?.textContent?.trim() || `Gráfico ${i+1}`;
+        ctx.fillStyle = '#161616';
+        ctx.fillRect(x, y, gW, gH + 22);
+        ctx.fillStyle = '#888';
+        ctx.font = 'bold 10px Arial,sans-serif';
+        ctx.fillText(title.slice(0, 55), x + 8, y + 14);
+        try { ctx.drawImage(cv, x, y + 20, gW, gH); }
+        catch(e) { ctx.fillStyle = '#222'; ctx.fillRect(x, y + 20, gW, gH); }
+      });
+    }
+
+    // Rodapé
+    ctx.fillStyle = '#0A0A0A';
+    ctx.fillRect(0, out.height - FTR_H, out.width, FTR_H);
+    ctx.fillStyle = '#FF4500';
+    ctx.fillRect(0, out.height - FTR_H, out.width, 1);
+    ctx.fillStyle = '#555';
+    ctx.font = '10px Arial,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      'Produzido em 05/2026  ·  Versão 1.0  ·  Fonte: Dashboard_Operacional_1.xlsx · NSTECH  ·  Criado com auxílio de Claude IA (Anthropic)  ·  © GBM Tech & Control by NSTECH',
+      out.width / 2, out.height - FTR_H + 18
+    );
+    ctx.textAlign = 'left';
+
+    activePage.style.overflow  = origOverflow;
+    activePage.style.maxHeight = origMaxH;
+
+    // PASSO 2: converte o canvas para PDF (A4 paisagem)
+    const imgData = out.toDataURL('image/jpeg', 0.93);
+    const pdf     = new jsPDFLib({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const PW = 297, PH = 210;
+
+    pdf.setFillColor(30, 30, 30);
+    pdf.rect(0, 0, PW, PH, 'F');
+
+    // Escala a imagem para caber na página mantendo proporção
+    const ratio = out.width / out.height;
+    let dW = PW, dH = PW / ratio;
+    if (dH > PH) { dH = PH; dW = PH * ratio; }
+    const dX = (PW - dW) / 2;
+    const dY = (PH - dH) / 2;
+
+    pdf.addImage(imgData, 'JPEG', dX, dY, dW, dH);
+
+    const fileName = `NSTECH_Dashboard_${pageName.replace(/[^a-zA-Z0-9]/g,'_')}_${new Date().toISOString().slice(0,10)}.pdf`;
+    pdf.save(fileName);
+    showToast(`✓ PDF salvo: ${fileName}`);
+
+  } catch(err) {
+    activePage.style.overflow  = '';
+    activePage.style.maxHeight = '';
+    showToast('⚠ Erro ao gerar PDF: ' + err.message);
+    console.error(err);
+  }
+});
+
+/** Export comprehensive Excel with multiple sheets */
+document.getElementById('btnExportXLSX').addEventListener('click', () => {
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Volume Operacional
+  const fVol = filteredVolume();
+  const volData = [
+    ['NSTECH — Dashboard Operacional 2026'],
+    ['Filtros aplicados:', `Terminal: ${FILTERS.terminal} | Mês: ${FILTERS.mes==='all'?'Todos':MES_NAMES[parseInt(FILTERS.mes)]} | Produto: ${FILTERS.produto} | Operador: ${FILTERS.operador}`],
+    [],
+    ['Terminal','Vagões','Taxa (Vgs/Hr)','Horas Totais','Ferrovia (%)','Terminal (%)','Operação (%)'],
+    ...fVol.map(r=>[r.t,r.v,r.taxa,r.h,r.ferr.toFixed(1),r.term.toFixed(1),r.op.toFixed(1)]),
+    [],['TOTAL', fVol.reduce((s,r)=>s+r.v,0), '', fVol.reduce((s,r)=>s+r.h,0)],
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(volData), '1.Volume Operacional');
+
+  // Sheet 2: Produtividade Mensal
+  const mensal = [
+    ['Produtividade Mensal — Vagões por Terminal'],
+    ['Terminal','Janeiro','Fevereiro','Março','Abril','Maio','Total'],
+    ['TGRÃO',      ...DB.mensal.tgrao, DB.mensal.tgrao.reduce((a,b)=>a+b,0)],
+    ['TEC',        ...DB.mensal.tec,   DB.mensal.tec.reduce((a,b)=>a+b,0)],
+    ['COPERSUCAR', ...DB.mensal.cop,   DB.mensal.cop.reduce((a,b)=>a+b,0)],
+    ['CLI',        ...DB.mensal.cli,   DB.mensal.cli.reduce((a,b)=>a+b,0)],
+    [],[],
+    ['Taxa Vgs/Hr Mensal por Terminal'],
+    ['Terminal','Janeiro','Fevereiro','Março','Abril','Maio'],
+    ['TGRÃO',      ...DB.taxaMensal.tgrao],
+    ['TEC',        ...DB.taxaMensal.tec],
+    ['COPERSUCAR', ...DB.taxaMensal.cop],
+    ['CLI',        ...DB.taxaMensal.cli],
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mensal), '2.Mensal');
+
+  // Sheet 3: Paradas por Terminal
+  const paradas = [
+    ['Impacto das Paradas Operacionais (%)'],
+    ['Terminal','Ferrovia (%)','Terminal (%)','Operação (%)'],
+    ...DB.volumeTotal.map(r=>[r.t,r.ferr.toFixed(1),r.term.toFixed(1),r.op.toFixed(1)]),
+    [],[],
+    ['Paradas CLI — Por Moega e Mês (Ferrovia %)'],
+    ['Moega','Janeiro','Fevereiro','Março','Abril','Maio'],
+    ...['clm','clt','mm','mt','t23'].map((k,i)=>[
+      ['Costa Leite Mar','Costa Leite Terra','Moegão Mar','Moegão Terra','T23'][i],
+      ...DB.cliParadas.map(r=>r[k][2].toFixed(1))
+    ]),
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(paradas), '3.Paradas');
+
+  // Sheet 4: Eficiência
+  const ef = [
+    ['Análise de Eficiência por Terminal'],
+    ['Terminal','Eficiência (%)','Tempo Operação (%)','Tempo Parada (%)','Ociosidade (%)','Índice'],
+    ...DB.eficiencia.map(r=>[r.t,r.ef,r.op,r.parada,r.ocio,r.idx]),
+    [],[],
+    ['Horas Perdidas por Terminal'],
+    ['Terminal','Horas Perdidas'],
+    ...DB.horasPerdidas.map(r=>[r.t,r.h]),
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ef), '4.Eficiência');
+
+  // Sheet 5: KPIs
+  const kpiData = [
+    ['KPIs — Indicadores Chave de Desempenho'],
+    ['Indicador','Valor','Meta','Variação (%)'],
+    ...DB.kpis.map(k=>[k.i,k.v,k.meta,k.var.toFixed(2)]),
+    [],[],
+    ['LPIs — Indicadores de Processo'],
+    ['Indicador','Valor','Limite','Status'],
+    ...DB.lpis.map(l=>[l.i,l.v,l.lim,l.ok?'OK':'Atenção']),
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kpiData), '5.KPIs & LPIs');
+
+  // Sheet 6: Recomendações
+  const recData = [
+    ['Recomendações e Plano de Ação'],
+    ['Ação','Prioridade','Impacto Esperado','Prazo','Responsável','Status'],
+    ...DB.acoes.map(a=>[a.a,a.p,a.imp,a.pz,a.r,a.s]),
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(recData), '6.Recomendações');
+
+  XLSX.writeFile(wb, `nstech_operacional_${new Date().toISOString().slice(0,10)}.xlsx`);
+  showToast('✓ Excel exportado — 6 abas com todos os dados');
+});
+
+// ═══════════════════════════════════════════
+//  XLSX/CSV IMPORT — VERSÃO ROBUSTA
+// ═══════════════════════════════════════════
+
+/** Botão laranja no topbar abre o file picker */
+document.getElementById('btnUpdateData').addEventListener('click', () => {
+  document.getElementById('fileInput').click();
+});
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  const reader = new FileReader();
+
+  reader.onerror = () => { showToast('⚠ Falha ao ler o arquivo.'); e.target.value = ''; };
+
+  reader.onload = function(ev) {
+    try {
+      /* ── 1. Parse do arquivo ─────────────────── */
+      let wb;
+      if (ext === 'csv') {
+        wb = XLSX.read(ev.target.result, { type: 'string', codepage: 65001 });
+      } else {
+        wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+      }
+
+      /* ── 2. Converte TODAS as abas para array[][] ─ */
+      const sheets = {};
+      wb.SheetNames.forEach(name => {
+        sheets[name] = XLSX.utils.sheet_to_json(wb.Sheets[name], {
+          header: 1, defval: null, raw: false
+        });
+      });
+
+      console.log('📋 Abas encontradas:', wb.SheetNames);
+
+      /* ── 3. Helper numérico seguro ──────────────── */
+      function nv(v) {
+        if (v === null || v === undefined || v === '') return 0;
+        const s = String(v).replace(/\s/g,'').replace(',','.').replace('%','').replace('R
+
+// ═══════════════════════════════════════════
+//  LAST UPDATE TRACKER — storage key
+// ═══════════════════════════════════════════
+const LS_KEY = 'nstech_last_update';
+
+/** Format a Date as "DD/MM/AAAA às HH:MM:SS" */
+function fmtDate(d) {
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} às ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+/** Read stored last-update and render it everywhere */
+function loadLastUpdate() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const info = JSON.parse(raw);
+    renderLastUpdate(info.datetime, info.user, info.file);
+  } catch(e) {}
+}
+
+/** Write + render a new last-update entry */
+function saveLastUpdate(filename, user) {
+  const now  = new Date();
+  const info = { datetime: now.toISOString(), user: user || 'lzoliveira', file: filename };
+  try { localStorage.setItem(LS_KEY, JSON.stringify(info)); } catch(e) {}
+  renderLastUpdate(info.datetime, info.user, info.file);
+  // Bump version and log
+  const desc = `Dados atualizados — arquivo: ${filename}`;
+  bumpVersion(desc, user);
+  appendLog('📥 Atualização de Dados', desc, user);
+}
+
+/** Render last-update text in topbar + page header */
+function renderLastUpdate(isoDate, user, file) {
+  const d    = new Date(isoDate);
+  const txt  = `Atualizado em ${fmtDate(d)}  |  Usuário: ${user}  |  Arquivo: ${file}`;
+  const txtShort = `Atualizado em ${fmtDate(d)}  |  Usuário: ${user}`;
+
+  // Topbar
+  const tluEl = document.getElementById('tluText');
+  const tluWrap = document.getElementById('tbLastUpdate');
+  if (tluEl)   { tluEl.textContent = txtShort; }
+  if (tluWrap) {
+    tluWrap.classList.add('updated');
+    tluWrap.querySelector('.tlu-icon').textContent = '✅';
+    setTimeout(() => tluWrap.classList.remove('updated'), 2000);
+  }
+
+  // Page header (overview)
+  const phEl   = document.getElementById('phLastUpdate');
+  const phText = document.getElementById('phLastUpdateText');
+  if (phEl)   { phEl.style.display = 'block'; }
+  if (phText) { phText.textContent = txt; }
+
+  // Validation banner — update Fonte field
+  const bannerItems = document.querySelectorAll('.vb-item');
+  bannerItems.forEach(item => {
+    const lbl = item.querySelector('.vb-label');
+    if (lbl && lbl.textContent.trim() === 'Fonte') {
+      const val = item.querySelector('.vb-val');
+      if (val) val.textContent = file;
+    }
+    if (lbl && lbl.textContent.trim() === 'Período') {
+      // Could update period if file contains new dates
+    }
+  });
+}
+
+
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+loadLastUpdate();
+updateVersionBadge();
+// Register first-load in log if log is empty
+if (!getLog().length) {
+  appendLog('🚀 Dashboard Inicializado', 'Dashboard Operacional NSTECH carregado pela primeira vez neste navegador.', 'sistema');
+}
+window.buildOverview();
+BUILT['overview']=true;
+</script>
+</body>
+</html>
+,'');
+        return parseFloat(s) || 0;
+      }
+
+      /* ── 4. Helper: procura aba por nome aproximado ─ */
+      function findSheet(keywords) {
+        const kw = keywords.map(k => k.toLowerCase());
+        return wb.SheetNames.find(n => kw.some(k => n.toLowerCase().includes(k))) || null;
+      }
+
+      /* ── 5. Helper: procura linha de cabeçalho ────── */
+      function findHeaderRow(rows, keywords) {
+        for (let i = 0; i < Math.min(rows.length, 15); i++) {
+          const row = rows[i] || [];
+          const txt = row.map(c => String(c||'').toLowerCase()).join('|');
+          if (keywords.some(k => txt.includes(k.toLowerCase()))) return i;
+        }
+        return -1;
+      }
+
+      /* ── 6. Helper: busca coluna por nome ─────────── */
+      function findCol(headerRow, keywords) {
+        if (!headerRow) return -1;
+        return headerRow.findIndex(c =>
+          keywords.some(k => String(c||'').toLowerCase().includes(k.toLowerCase()))
+        );
+      }
+
+      let updated = [];
+
+      /* ════════════════════════════════════════════════
+         ESTRATÉGIA A — abas com nomes conhecidos
+      ════════════════════════════════════════════════ */
+
+      // — Volume Operacional —
+      const volSheetName = findSheet(['Volume Operacional','Volume','Operacional']);
+      if (volSheetName) {
+        const rows = sheets[volSheetName];
+        const hi = findHeaderRow(rows, ['terminal','vagão','vagao','vag','taxa']);
+        if (hi >= 0) {
+          const hdr = rows[hi];
+          const cTerm = findCol(hdr, ['terminal','nome']);
+          const cVag  = findCol(hdr, ['vagão','vagao','vag','total']);
+          const cTaxa = findCol(hdr, ['taxa','vgs','hr']);
+          const cH    = findCol(hdr, ['hora','horas']);
+          const cFerr = findCol(hdr, ['ferrov','ferr','via']);
+          const cTerm2= findCol(hdr, ['terminal %','term %','term.']);
+          const cOp   = findCol(hdr, ['operação','operacao','op %','oper']);
+          const result = [];
+          for (let r = hi + 1; r < rows.length; r++) {
+            const row = rows[r]; if (!row) continue;
+            const t = String(row[cTerm >= 0 ? cTerm : 0] || '').trim();
+            if (!t || t.toLowerCase() === 'total') continue;
+            result.push({
+              t,
+              v:    cVag  >= 0 ? nv(row[cVag])  : 0,
+              taxa: cTaxa >= 0 ? nv(row[cTaxa]) : 0,
+              h:    cH    >= 0 ? nv(row[cH])    : 0,
+              ferr: cFerr >= 0 ? nv(row[cFerr]) : 0,
+              term: cTerm2>= 0 ? nv(row[cTerm2]): 0,
+              op:   cOp   >= 0 ? nv(row[cOp])   : 0,
+            });
+          }
+          if (result.length) { DB.volumeTotal = result; updated.push('Volume Operacional'); }
+        }
+      }
+
+      // — Produtividade Geral (vagões mensais) —
+      const prodSheetName = findSheet(['Produtividade','Prod Geral','Geral']);
+      if (prodSheetName) {
+        const rows = sheets[prodSheetName];
+        // Procura linha com nomes dos meses ou "Janeiro"
+        const hi = findHeaderRow(rows, ['janeiro','jan','fevereiro','fev','mês','mes']);
+        if (hi >= 0) {
+          const hdr = rows[hi];
+          // Tenta descobrir qual coluna é qual terminal
+          function colsForTerminal(kws) {
+            return hdr.findIndex(c => kws.some(k => String(c||'').toLowerCase().includes(k)));
+          }
+          const cTG = colsForTerminal(['tgrão','tgrao','tg']);
+          const cTE = colsForTerminal(['tec']);
+          const cCO = colsForTerminal(['cop','coper','sucar']);
+          const cCL = colsForTerminal(['cli','costa leite']);
+          const dataRows = rows.slice(hi + 1).filter(r => r && r.some(c => c !== null));
+          if (cTG >= 0) DB.mensal.tgrao = dataRows.map(r => nv(r[cTG]));
+          if (cTE >= 0) DB.mensal.tec   = dataRows.map(r => nv(r[cTE]));
+          if (cCO >= 0) DB.mensal.cop   = dataRows.map(r => nv(r[cCO]));
+          if (cCL >= 0) DB.mensal.cli   = dataRows.map(r => nv(r[cCL]));
+          if ([cTG,cTE,cCO,cCL].some(c=>c>=0)) updated.push('Produtividade Mensal');
+        }
+      }
+
+      /* ════════════════════════════════════════════════
+         ESTRATÉGIA B — lê qualquer aba com dados numéricos
+         (fallback quando os nomes das abas são diferentes)
+      ════════════════════════════════════════════════ */
+      if (!updated.length) {
+        // Tenta interpretar a PRIMEIRA aba com mais de 5 linhas e 3 colunas
+        const firstSheet = wb.SheetNames[0];
+        const rows = sheets[firstSheet];
+        if (rows && rows.length > 3) {
+          const hi = findHeaderRow(rows, ['terminal','vagão','vagao','taxa','vgs']);
+          if (hi >= 0) {
+            const hdr = rows[hi];
+            const cTerm = hdr.findIndex(c => /term|nome/i.test(String(c||'')));
+            const cVag  = hdr.findIndex(c => /vag|total/i.test(String(c||'')));
+            const cTaxa = hdr.findIndex(c => /taxa|vgs|hr/i.test(String(c||'')));
+            const result = [];
+            for (let r = hi + 1; r < rows.length; r++) {
+              const row = rows[r]; if (!row) continue;
+              const t = String(row[Math.max(cTerm,0)]||'').trim();
+              if (!t) continue;
+              result.push({ t, v: nv(row[cVag>=0?cVag:1]), taxa: nv(row[cTaxa>=0?cTaxa:2]), h:0, ferr:0, term:0, op:0 });
+            }
+            if (result.length) { DB.volumeTotal = result; updated.push(`"${firstSheet}" (detecção automática)`); }
+          }
+        }
+      }
+
+      /* ── 7. Feedback e rebuild ─────────────────── */
+      e.target.value = '';
+
+      if (!updated.length) {
+        // Mostra as abas encontradas para ajudar o usuário
+        showToast(`⚠ Nenhuma aba reconhecida. Abas do arquivo: ${wb.SheetNames.slice(0,6).join(', ')}`);
+        console.warn('Abas disponíveis:', wb.SheetNames);
+        console.warn('Conteúdo da primeira aba (primeiras 5 linhas):', sheets[wb.SheetNames[0]]?.slice(0,5));
+        return;
+      }
+
+      // Rebuild todos os gráficos
+      Object.keys(BUILT).forEach(k => { BUILT[k] = false; });
+      const active = document.querySelector('.nav-item.active')?.dataset?.p || 'overview';
+      if (BUILDERS[active]) { BUILDERS[active](); BUILT[active] = true; }
+
+      // Registra atualização
+      const user = (window.prompt(`✓ Arquivo "${file.name}" processado!\n\nAbas atualizadas: ${updated.join(', ')}\n\nConfirme seu nome/usuário para registrar:`, 'lzoliveira') || 'lzoliveira').trim();
+      saveLastUpdate(file.name, user);
+      showToast(`✓ "${file.name}" importado! Seções: ${updated.join(', ')}`);
+
+    } catch(err) {
+      e.target.value = '';
+      showToast('⚠ Erro ao processar o arquivo: ' + err.message);
+      console.error('Erro de importação:', err);
+    }
+  };
+
+  // Lê como ArrayBuffer (funciona para xlsx, xls e csv)
+  if (ext === 'csv') reader.readAsText(file, 'UTF-8');
+  else reader.readAsArrayBuffer(file);
+});
+
+// ═══════════════════════════════════════════
+//  LAST UPDATE TRACKER
+// ═══════════════════════════════════════════
+
+// Storage key for last update info
+const LS_KEY = 'nstech_last_update';
+
+/** Format a Date as "DD/MM/AAAA às HH:MM:SS" */
+function fmtDate(d) {
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} às ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+/** Read stored last-update and render it everywhere */
+function loadLastUpdate() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const info = JSON.parse(raw);
+    renderLastUpdate(info.datetime, info.user, info.file);
+  } catch(e) {}
+}
+
+/** Write + render a new last-update entry */
+function saveLastUpdate(filename, user) {
+  const now  = new Date();
+  const info = { datetime: now.toISOString(), user: user || 'lzoliveira', file: filename };
+  try { localStorage.setItem(LS_KEY, JSON.stringify(info)); } catch(e) {}
+  renderLastUpdate(info.datetime, info.user, info.file);
+  // Bump version and log
+  const desc = `Dados atualizados — arquivo: ${filename}`;
+  bumpVersion(desc, user);
+  appendLog('📥 Atualização de Dados', desc, user);
+}
+
+/** Render last-update text in topbar + page header */
+function renderLastUpdate(isoDate, user, file) {
+  const d    = new Date(isoDate);
+  const txt  = `Atualizado em ${fmtDate(d)}  |  Usuário: ${user}  |  Arquivo: ${file}`;
+  const txtShort = `Atualizado em ${fmtDate(d)}  |  Usuário: ${user}`;
+
+  // Topbar
+  const tluEl = document.getElementById('tluText');
+  const tluWrap = document.getElementById('tbLastUpdate');
+  if (tluEl)   { tluEl.textContent = txtShort; }
+  if (tluWrap) {
+    tluWrap.classList.add('updated');
+    tluWrap.querySelector('.tlu-icon').textContent = '✅';
+    setTimeout(() => tluWrap.classList.remove('updated'), 2000);
+  }
+
+  // Page header (overview)
+  const phEl   = document.getElementById('phLastUpdate');
+  const phText = document.getElementById('phLastUpdateText');
+  if (phEl)   { phEl.style.display = 'block'; }
+  if (phText) { phText.textContent = txt; }
+
+  // Validation banner — update Fonte field
+  const bannerItems = document.querySelectorAll('.vb-item');
+  bannerItems.forEach(item => {
+    const lbl = item.querySelector('.vb-label');
+    if (lbl && lbl.textContent.trim() === 'Fonte') {
+      const val = item.querySelector('.vb-val');
+      if (val) val.textContent = file;
+    }
+    if (lbl && lbl.textContent.trim() === 'Período') {
+      // Could update period if file contains new dates
+    }
+  });
+}
+
+// Intercept file import to record update time
+// (injected after the existing fileInput handler)
+const _origFileChange = document.getElementById('fileInput').onchange;
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  // This fires after the existing handler; we just record the timestamp
+  const file = e.target.files[0];
+  if (file) {
+    // Ask for user confirmation of username (pre-filled with default)
+    const user = (window.prompt('Confirme o nome do usuário para registrar a atualização:', 'lzoliveira') || 'lzoliveira').trim();
+    saveLastUpdate(file.name, user);
+  }
+}, true); // capture phase so it fires before the existing handler
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+loadLastUpdate();
+updateVersionBadge();
+// Register first-load in log if log is empty
+if (!getLog().length) {
+  appendLog('🚀 Dashboard Inicializado', 'Dashboard Operacional NSTECH carregado pela primeira vez neste navegador.', 'sistema');
+}
+window.buildOverview();
+BUILT['overview']=true;
+</script>
+</body>
+</html>
